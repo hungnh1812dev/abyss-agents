@@ -1,0 +1,12 @@
+# Dependencies
+node_modules/
+
+# Environment files (only the example is committed)
+.env*
+!.env.example
+
+# OS / editor
+.DS_Store
+*.log
+
+settings.local.json
