@@ -67,6 +67,8 @@ Commands:
 - dev stack (tier 2, `test-tiers`): <start / stop command and the URLs it serves, or n/a>
 - full stack (tier 3): <start, kept-mode start, stop command and URLs, or n/a>
 - e2e single spec: <command against a running stack, or n/a>
+- e2e smoke set: <command that lists the smoke specs, or n/a>
+- e2e full suite: <command against a running stack, or n/a>
 Tier 3 also when: <project paths or areas that need the full stack beyond the defaults in `test-tiers`, or none>
 E2E tests: <dir and runner, or none>
 Docs to keep current: <READMEs, API docs, ADR dir, env example file>

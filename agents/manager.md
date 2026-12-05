@@ -104,13 +104,14 @@ Target = a checkpoint (file `<F>/checklists/<checkpoint>.md`) or `feature` (`<F>
 ## Checkpoint checks
 
 Run when every task of a checkpoint is `done`, or when the user names one. On pass, write `Checkpoint <name>: passed <date>` under the phase heading.
-One checkpoint per phase, at its end (an old plan with several: run only the last; qc merges the others' rows): qc and security-qc, the tiers its rows hold (step 2 of "Checklist runs"); its checklist always holds the scoped e2e suite at tier 3 (`test-tiers` "Scoped runs and carried results"; never the full suite) and the phase diff review. On pass, write `Phase checks: qc pass · security pass` and ask the user for the phase checkpoint; on yes write `Checkpoint: passed <date>`. Until then, warn the user before any push.
+One checkpoint per phase, at its end (an old plan with several: run only the last; qc merges the others' rows): qc and security-qc, the tiers its rows hold (step 2 of "Checklist runs"); its checklist always holds the phase gate e2e set at tier 3 (`test-tiers` "Gate runs, final run and carried results"; never the full suite) and the phase diff review. On pass, write `Phase checks: qc pass · security pass` and ask the user for the phase checkpoint; on yes write `Checkpoint: passed <date>`. Until then, warn the user before any push.
 
 ## Feature checks
 
 - `Base` = the hash in the feature's row (missing: parent of the oldest commit of its tasks; write it in the row and on the board).
-- **One phase:** `cp` its phase checklist to `<F>/CHECKLIST.md`; write `Feature checks: qc n/a · security n/a (one phase)` at the board top.
-- **Several phases:** checklist runs with target `feature` (tiers 1 and 2 of its rows, never tier 3; qc merges the phase checklists, keeping passed rows `pass`, and adds the cross-phase rows: `test-tiers` "Carried results"). On pass write `Feature checks: qc pass · security pass` at the board top.
+- **Final run first:** once per feature, after the last phase checkpoint: when `<F>/CHECKLIST.md` exists, a fresh `qc` `CHECK feature tier=3` (it adds the final-run row if missing). Failed: "Checklist runs" step 3.
+- **One phase:** `cp` its phase checklist to `<F>/CHECKLIST.md`, then the final run; on pass write `Feature checks: qc pass (final run) · security n/a (one phase)` at the board top.
+- **Several phases:** checklist runs with target `feature` (draft, then the final run, then tiers 1 and 2 of its rows, no other tier 3; qc merges the phase checklists, keeping passed rows `pass`, and adds the cross-phase rows: `test-tiers` "Carried results"). On pass write `Feature checks: qc pass · security pass` at the board top.
 
 ## Feature definition of done
 
