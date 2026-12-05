@@ -56,6 +56,7 @@ Only what the job needs (`ADR-STATUS`: none): `SPEC` → `agent-skills:spec-driv
 
    **Checklist** under each checkpoint, in the `checklist-runs` format, `Source` `planner`, `Status` `todo`, empty `Note`; IDs `C<checkpoint>-<n>` (e.g. `CLG-2`), unique in the file, one row per requirement:
    each row at the one lowest tier (1, 2 or 3) that shows it.
+   Each phase checkpoint holds the row `Phase gate e2e set green on the full stack` (`T3 cli`, qc) with `Focus specs: <at most 8 specs that cover this phase's outputs, or none>` in `Input` (`test-tiers` "Gate runs, final run and carried results"); never a full-suite or affected-specs row in a phase.
    Set `Checker` from the checker's scope; if unclear, ask the user. qc and security-qc work on copies; your table stays as written.
 7. `PLAN` (and `REPLAN` adding tasks): rate the feature, highest that fits: `small` (≤ 3 tasks, one phase, one app or module, no security gate, no schema or migration change), `medium` (4–8 tasks, a security gate, or 2+ apps), `large` (over 8 tasks or several phases). `large`: name session breaks `after <ID>` at task boundaries, about every 4–5 tasks, preferring a module or builder change. Write both under `## Feature <name>`: `Size: <size> - <reason>` and `Breaks: after <ID>, ... | none`.
 8. Anything not decidable from the files (requirements, design tokens, env values, API contracts) is a question for the user, with a recommended answer and the trade-off.
