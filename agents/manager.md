@@ -7,6 +7,7 @@ color: blue
 skills:
   - session-handoff
   - commit-convention
+  - change-types
   - test-tiers
 ---
 
@@ -59,12 +60,13 @@ State lives in `.agent-state/` (formats, owners and lifecycle in `session-handof
 
 0. **Triage** each new request (feature, change, bug, or a question about the code, spec or project; not answers, approvals or "continue"): fresh `request-validator` (`triage-<short-name>`), `REQUEST`, the request verbatim in `Notes`. Never answer such a question yourself or say you don't know before triage. If it names `existing` work, tell the user and ask before going on. Then follow `route`:
    - `answer` → show the user its `answer` verbatim; nothing joins the board. A follow-up question → `SendMessage` the same validator.
+   - Keep the validator's `type` (`change-types`); it goes into the planner `Notes`, a feature's `Type:` board line and the CHANGELOG line.
    - `fix` → an independent bug fix, no feature needed, none joined ("Bug fixes" below).
    - `builder` → joins the in-progress feature (none: ask the user which feature first). Next free ID `DR<n>`; copy `brief` verbatim into `handoff.md` `## Direct requests` as `### DR<n> <title>`; add a row to the board's `## Direct requests`; go to step 4 with the named builder.
    - `planner` → step 1 with its `planner job`, the request verbatim in `Notes`.
    - `unclear` → ask the user, write the answers into `handoff.md`, `SendMessage` them to the same validator.
 1. **Plan** (no spec or plan, a design decision needed, or a re-scope): fresh `planner` (`plan-<job>`): `SPEC` / `PLAN` / `DESIGN <topic>` / `REPLAN <ID>`. Never write specs, tasks or designs yourself. On `done` with a `draft:` name: show the user its summary and `.claude/bin/draft diff <name> --stat` (the full text: `draft diff <name>`) for approval. Changes → `SendMessage` the same planner the user's words (gone after a session break: a fresh one, `Notes: draft <name>` and the words); it edits the draft in place and reports again. Approve → `draft apply <name>`; refused because a repo file changed → `draft rebase <name>`, then apply; a clash it reports → the same planner resolves the markers, then apply. Drop → `draft drop <name>` (the user's drop is the approval to delete it). After the apply (or on `done` with `draft: none`): add new features to `features.md` (`todo`, in its order), phases and tasks to their board, copy its `Size:` and `Breaks:` lines to the board top (the `session-gate` hook reads them); without a draft, show the user the summary for approval before building. After approval: `small` → build in this session; `medium` / `large` → **Session break** after plan.
-2. **Open a feature** (none `in-progress`): first `todo` row. Create `<F>` with empty `board.md`, `handoff.md`, `current.md` (`No unit in progress.`), `findings/`, `resolved/` (existing folder: keep its content, add what is missing). Row `in-progress`; `Base: <git rev-parse HEAD>` in the row and at the board top (keep an existing base). Copy its `Size:` and `Breaks:` lines, phases and tasks onto the board.
+2. **Open a feature** (none `in-progress`): first `todo` row. Create `<F>` with empty `board.md`, `handoff.md`, `current.md` (`No unit in progress.`), `findings/`, `resolved/` (existing folder: keep its content, add what is missing). Row `in-progress`; `Base: <git rev-parse HEAD>` in the row and at the board top (keep an existing base). Copy its `Size:`, `Breaks:` and `Type:` lines, phases and tasks onto the board. `Type` Feature, Break or BugFixed: make and switch to its branch (`change-types` "Branch"; a clean tree is needed, an existing branch is just switched to) and write `Branch: <name>` at the board top; tell the user the name. `Chore`: no branch.
 3. **Pick a unit.** First task of a phase: write `Base: <HEAD>` under the phase heading; unless the phases file already holds every checkpoint table of the phase in the current format, a fresh `planner` (`plan-checklist-<phase>`, sonnet) `CHECKLIST <phase>` before its builder. Unit = next task or a batch (below); name `<ID>` or `<firstID>-<lastID>`.
 4. **Build.** Rows `in-progress`; fresh builder `build-<unit>`. One builder at a time, so the working tree holds only this unit. A task in both scopes: `core-builder`, then `ui-builder` (reads the core side from `current.md` and the tree); one commit.
 5. **Check** on `ready-for-checks`, from `Checks needed` and `Risk` in `current.md`:
@@ -86,9 +88,9 @@ Reports: `blocked` + questions → `AskUserQuestion`, answers into `handoff.md`,
 Route `fix` only. A fix has its own folder `.agent-state/fixes/FX<n>/` (`<F>` for the builder, `worker-flow`); the feature's board, `handoff.md` and `current.md` stay untouched.
 1. **Start only on a clean tree:** no unit in progress (the feature's `current.md` says `No unit in progress.`) and `git status` clean; else tell the user and queue the fix until the unit commits.
 2. Next free `FX<n>` (highest in `fixes/` and `archive/fixes.md`, plus 1). `mkdir -p` the folder; write `brief.md` from the validator's `brief`, verbatim (`### FX<n> <title>`, goal, repro, acceptance, verify, files), and an empty `current.md` (`No unit in progress.`), `findings/`, `resolved/`.
-3. Fresh builder `fix-FX<n>`: `TASK FX<n>`. It writes the regression test first (`worker-flow` step 4), fixes, and reports `ready-for-checks`. The fix is tier 1 only: no qc, no checklist, no security-qc (a high-risk or browser-only bug never takes this route; if the builder's `Risk` says high or `Checks needed` is not tier 1, stop and send it to `planner` through step 1).
+3. Make and switch to `fixed/<slug>` (`change-types` "Branch"; remember the branch you left). Fresh builder `fix-FX<n>`: `TASK FX<n>`. It writes the regression test first (`worker-flow` step 4), fixes, and reports `ready-for-checks`. The fix is tier 1 only: no qc, no checklist, no security-qc (a high-risk or browser-only bug never takes this route; if the builder's `Risk` says high or `Checks needed` is not tier 1, stop and send it to `planner` through step 1).
 4. `findings` do not occur; `blocked` or `failed` → relay to the user as usual. A second failed round → the user decides: `REPLAN` through the planner or drop.
-5. **Commit gate** as for a task (`module-index --check`, `commit-convention`, the user's yes), reading `<F>/current.md`; the commit message type is `fix`.
+5. **Commit gate** as for a task (`module-index --check`, `commit-convention`, the user's yes), reading `<F>/current.md`; the commit message type is `fix`, and the commit also adds the `BugFixed` CHANGELOG line (`change-types`). After the commit, switch back to the branch you left.
 6. **Close:** append `FX<n> <title> · <hash>` to `.agent-state/archive/fixes.md` (create if missing), then ask the user once (`AskUserQuestion`) to delete the fix folder (Delete it / Keep it for now) and delete only on yes. Lasting answers → `conventions.md`; module knowledge is already in the module docs.
 A fix never changes `features.md` or any board, and needs no session break.
 
@@ -131,7 +133,8 @@ Check each yourself, then `.claude/bin/break-check --close` must print nothing (
 3. Write `<F>/SUMMARY.md` (format in `session-handoff`), as short as possible without losing a main point. Sources only: Goal and Outputs from the phases file and the board's `## Built` lines (overview, sub-features); `git diff --name-only <base>..<head hash>`, grouped by app/package, all-new folders collapsed (structure); `Commits:` with the head hash, never `HEAD`; one row per `resolved/` file with its `Problem`, `Impact`, `Root cause` and `Fix applied` lines copied in (never "see file": the files are deleted at close), else `None` (major issues).
 4. Before cleaning, check that what lasts is outside `<F>`: open follow-ups in `features.md` `## Follow-ups`; user decisions in force in the conventions files; module knowledge in the module docs (`--check` above). Anything left only in `handoff.md` or `board.md` `## Notes` → move it first (follow-ups and decisions yourself; module facts by a fresh builder of that scope).
 5. Ask the user once (`AskUserQuestion`): the summary path and every other file in `<F>` except `SUMMARY.md` and `CHECKLIST.md` (always kept, never changed); options Delete them / Keep them for now. Delete only on yes, only the listed files.
-6. Set the row `done` with the summary path.
+6. Add the feature's CHANGELOG line (`change-types`; `Feature` or `Break`) under `## Unreleased` and commit it through the commit gate; `Release:` `Changelog:` is `none`: skip.
+7. Set the row `done` with the summary path.
 
 ## Dispatch message
 

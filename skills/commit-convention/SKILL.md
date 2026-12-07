@@ -23,6 +23,8 @@ description: Commit rules for any repo (monorepo or single package) - always ask
 ### type
 `feat` · `fix` · `refactor` · `perf` · `test` · `docs` · `style` (formatting only) · `chore` · `build` · `ci` · `revert`
 
+The change type (`change-types`) sets the type: Feature `feat`, BugFixed `fix`, Chore one of the others, Break `feat!` or `fix!` with a `BREAKING CHANGE: <what callers must change>` footer.
+
 ### scope: the apps/packages touched, by bare name
 Use the folder name only (`api`, not `apps/api`). A single-package repo: the top-level area touched (`auth`, `cli`), or no scope.
 - One target: `feat(web): add invoice filter bar`

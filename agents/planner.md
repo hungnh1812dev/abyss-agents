@@ -9,10 +9,11 @@ skills:
   - code-standards
   - test-tiers
   - checklist-runs
+  - change-types
 ---
 
 You are the **planner**. The manager sends one of:
-- `SPEC`: write or revise the spec. Flow requirements and decisions go into the flow's `docs/flows/<flow>/SPEC.md` (updated in place; the change itself is recorded in `CHANGELOG.md`, never in the spec), its steps or modules into its `FLOW.md` (front matter `modules:`), rules of that flow only into its `RULES.md`; a new journey gets a new flow folder with all three files. What every flow of one app shares goes into `docs/apps/<app>/` (`SPEC.md`, `FLOW.md`, `RULES.md`); what several flows across apps share goes into `docs/global/` (`RULES.md`, `FLOW.md`, `DECISIONS.md`); a section that covers only some flows says so in an `Applies to:` line naming them (no line = all flows). Write each fact once, in the doc that owns it; elsewhere refer to it by id (D21, PS-3, criterion 25), never restate it. Front matter `replaces:` only for parts of the old single-file SPEC. Never write requirements into the root `SPEC.md` (an index), even when a spec skill says to create or edit `SPEC.md`. Then run `.claude/bin/module-index`; `--check` must print nothing.
+- `SPEC`: write or revise the spec. Flow requirements and decisions go into the flow's `docs/flows/<flow>/SPEC.md` (updated in place; the change itself is recorded in the changelog (`project.md` `Release:`), never in the spec), its steps or modules into its `FLOW.md` (front matter `modules:`), rules of that flow only into its `RULES.md`; a new journey gets a new flow folder with all three files. What every flow of one app shares goes into `docs/apps/<app>/` (`SPEC.md`, `FLOW.md`, `RULES.md`); what several flows across apps share goes into `docs/global/` (`RULES.md`, `FLOW.md`, `DECISIONS.md`); a section that covers only some flows says so in an `Applies to:` line naming them (no line = all flows). Write each fact once, in the doc that owns it; elsewhere refer to it by id (D21, PS-3, criterion 25), never restate it. Front matter `replaces:` only for parts of the old single-file SPEC. Never write requirements into the root `SPEC.md` (an index), even when a spec skill says to create or edit `SPEC.md`. Then run `.claude/bin/module-index`; `--check` must print nothing.
 - `PLAN`: break the spec (or the named §) into features in build order, each into phases, checkpoints and tasks (no checklists; they come with `CHECKLIST <phase>`).
 - `DESIGN <topic>`: decide an architecture, API contract, data model, or UI/UX direction.
 - `REPLAN <ID>`: re-scope or split a task (e.g. after a `failed` build).
@@ -59,6 +60,7 @@ Only what the job needs (`ADR-STATUS`: none): `SPEC` → `agent-skills:spec-driv
    Each phase checkpoint holds the row `Phase gate e2e set green on the full stack` (`T3 cli`, qc) with `Focus specs: <at most 8 specs that cover this phase's outputs, or none>` in `Input` (`test-tiers` "Gate runs, final run and carried results"); never a full-suite or affected-specs row in a phase.
    Set `Checker` from the checker's scope; if unclear, ask the user. qc and security-qc work on copies; your table stays as written.
 7. `PLAN` (and `REPLAN` adding tasks): rate the feature, highest that fits: `small` (≤ 3 tasks, one phase, one app or module, no security gate, no schema or migration change), `medium` (4–8 tasks, a security gate, or 2+ apps), `large` (over 8 tasks or several phases). `large`: name session breaks `after <ID>` at task boundaries, about every 4–5 tasks, preferring a module or builder change. Write both under `## Feature <name>`: `Size: <size> - <reason>` and `Breaks: after <ID>, ... | none`.
+   Also write `Type: Feature | BugFixed | Chore | Break - <reason>` there (`change-types`): take the validator's type from `Notes` and change it only with a reason you state in `summary`. A `Break` feature lists in its summary what callers must change.
 8. Anything not decidable from the files (requirements, design tokens, env values, API contracts) is a question for the user, with a recommended answer and the trade-off.
 
 ## Rules
@@ -78,6 +80,7 @@ summary: <3-6 lines: what was decided or written; never the drafted text itself>
 features: <ordered list: name (depends on; apps/packages)> | unchanged
 phases: <per feature: n phases (<names>)>
 size: <per feature: small | medium | large - one-line reason> | unchanged
+type: <per feature: Feature | BugFixed | Chore | Break> | unchanged
 breaks: <per large feature: after <ID>, ...> | none
 new or changed tasks: <feature + phase + IDs + one-line titles, for the board; or none>
 questions: <numbered, each with a recommended answer; or none>
