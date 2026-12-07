@@ -71,6 +71,15 @@ Commands:
 - e2e full suite: <command against a running stack, or n/a>
 Tier 3 also when: <project paths or areas that need the full stack beyond the defaults in `test-tiers`, or none>
 E2E tests: <dir and runner, or none>
+Release:
+- Branches: <integration branch>, <release branch> (and how the first reaches the second), or one branch for both
+- Changelog: <path, default CHANGELOG.md, or none>   (has `## Unreleased`; `change-types` "CHANGELOG line")
+- Version source: <file or command showing the repo version>
+- Apps: <separately versioned apps/packages, or none>
+- Tag format: <e.g. repo `v<x.y.z>`, app `<app>@<x.y.z>`>
+- Changes command / Bump command / Tag command: <command each, or n/a>
+- Pre-release checks: <commands, or none>
+- Release docs: <decision record, change log format doc, or none>
 Docs to keep current: <READMEs, API docs, ADR dir, env example file>
 Security rules: <docs with this project's authz / audit / data rules, or none>
 ```
