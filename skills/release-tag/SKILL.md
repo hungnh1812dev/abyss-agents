@@ -1,27 +1,27 @@
 ---
 name: release-tag
-description: Tag a release of this repo in two sittings - review the changes since the previous v* tag, pick the repo and app version bumps, write the CHANGELOG.md entry and the release commit on develop, then on main create the v<x.y.z> and <app>@<x.y.z> tags and push them after the user's yes. Use when the user says "tag a release", "release-tag" or "cut a release".
+description: Tag a release of this repo in two sittings - review the changes of each app since its previous app tag, pick the repo and app version bumps, write the CHANGELOG.md entry and the release commit on develop, then on main create the <app>@<x.y.z> app tags (no repo tag) and push them after the user's yes. Use when the user says "tag a release", "release-tag" or "cut a release".
 ---
 
 # Release Tag
 
-Decision record: `docs/adr/0016-tag-driven-release-ci.md` (decision 8). Change log format: `docs/global/FLOW.md` "Versions and change log" rule 2.
+Decision record: `docs/adr/0031-app-tag-release.md` (decision 5). Change log format: `docs/global/FLOW.md` "Versions and change log" rule 2.
 
-All version and tag work goes through `scripts/release.sh`. Never edit a version or create a tag by hand, never read `.env*`, never push without the user's yes. Stop at the first refusal of the script and show its message.
+All version and tag work goes through `scripts/release.sh`. A release is app tags only; no `v*` tag is created anywhere. Never edit a version or create a tag by hand, never read `.env*`, never push without the user's yes. Stop at the first refusal of the script and show its message.
 
 ## Which sitting
 
 Run `git rev-parse --abbrev-ref HEAD`, then:
 
 - **On `develop`**: sitting 1, steps 1-5.
-- **On `main`**: if the root `package.json` version is newer than the latest `v*` tag (`git tag -l 'v[0-9]*' --sort=-v:refname | head -n 1`), `CHANGELOG.md` has a `## <root version>` heading and the tag `v<root version>` does not exist, go straight to step 6. Otherwise say there is nothing to tag and stop.
+- **On `main`**: if `CHANGELOG.md` has a `## <root version>` heading and at least one app has a version at `HEAD` with no `<app>@<version>` tag (`git tag -l '<app>@<version>'` is empty), go straight to step 6. Otherwise say there is nothing to tag (a release that bumps no app has no sitting 2) and stop.
 - **Any other branch**: say the release runs on `develop` (sitting 1) or `main` (sitting 2), and stop.
 
 ## Sitting 1 (develop)
 
-1. **Audit, then changes.** First run `pnpm audit --prod --audit-level high` with output to a scratch file. Exit 0: go on. Non-zero: show each high or critical advisory (package, advisory id, dependency path) and stop before any bump. Say the fix is its own change in `pnpm-workspace.yaml` (a range-scoped `overrides` entry when a fixed version exists, `auditConfig.ignoreGhsas` only when none is published and the path takes no untrusted input), never an `--audit-level` or CI flag, and that the release resumes after it is committed. Then run `scripts/release.sh changes`. Show, per app (`cms-api`, `cms-admin`, `web`, `e2e`): current version, whether build inputs changed (`is_image_affected`) or only checks (`is_affected`), and its commits (subject lines). Show `repo_commits` apart. When `previous_tag` is empty, say this is the first release: every commit is listed and the tag run publishes all deployed apps.
+1. **Audit, then changes.** First run `pnpm audit --prod --audit-level high` with output to a scratch file. Exit 0: go on. Non-zero: show each high or critical advisory (package, advisory id, dependency path) and stop before any bump. Say the fix is its own change in `pnpm-workspace.yaml` (a range-scoped `overrides` entry when a fixed version exists, `auditConfig.ignoreGhsas` only when none is published and the path takes no untrusted input), never an `--audit-level` or CI flag, and that the release resumes after it is committed. Then run `scripts/release.sh changes`. Show, per app (`cms-api`, `cms-admin`, `web`, `e2e`): current version, its base tag (`previous_tag`), `has_changes` and its commits (subject lines). Show `repo_commits` apart. An app with an empty `previous_tag` has never been tagged: say every commit is listed and its first app tag publishes it.
 2. **Repo bump.** Ask major, minor or patch. Recommend from the commit prefixes: `!` or `BREAKING CHANGE` major, `feat` minor, else patch.
-3. **App bumps.** For each app ask major, minor, patch or none, recommending from that app's commits (`none` when it has none). When the user picks `none` for an app with `is_image_affected`, warn that its changes will not be published and ask once more.
+3. **App bumps.** For each app ask major, minor, patch or none, recommending from that app's commits (`none` when it has none). When the user picks `none` for an app with `has_changes`, warn that its changes will not be published and ask once more.
 4. **Submit.** Show the planned versions (old -> new for the repo and each app, unchanged marked "kept") and ask to submit.
 5. **Changelog and release commit.**
    - Draft the full `CHANGELOG.md` entry: repo version and date, the versions table of apps and packages, New features, Changes, Bug fixes and DevOps patches (links to this release's `patch-*.md` files), built from the `## Unreleased` items plus the commits. Show it in full and ask to write it.
@@ -32,6 +32,6 @@ Run `git rev-parse --abbrev-ref HEAD`, then:
 ## Sitting 2 (main)
 
 6. **Tags.**
-   - Run `scripts/release.sh tag`. It fetches `origin/main`, requires `HEAD` to equal it, a clean tree, the `CHANGELOG.md` heading and a passing `release-apps.sh`, then creates annotated `v<x.y.z>` and one `<app>@<x.y.z>` per bumped app (every app on the first release). It never pushes.
-   - Show the tags created. Ask before pushing.
-   - On yes: push the repo tag alone and wait for the user to see the release run start, then push the app tags. Use the two commands the script printed.
+   - Run `scripts/release.sh tag`. It fetches `origin/main`, requires `HEAD` to equal it, a clean tree and the `CHANGELOG.md` heading, checks each deployed app with `release-apps.sh`, then creates an annotated `<app>@<version>` for every app whose tag does not exist (none: it refuses). It creates no `v*` tag and never pushes.
+   - Show the tags created and the push commands it printed (at most three tags each, deployed apps first, `e2e` last). Ask once before pushing.
+   - On yes: run the printed push commands in order, one at a time, and tell the user each pushed deployed tag starts its own release run.
