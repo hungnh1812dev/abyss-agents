@@ -65,6 +65,15 @@ A phase checkpoint runs a small e2e set; the whole suite runs once per feature.
 - **Flaky failure:** a spec failure that does not come back in 2 unchanged reruns of that spec on the same stack. qc records it as a flaky finding (qc owns the spec); the gate or final-run row passes with `Note` `flaky: <spec>, finding <id>`. Every flaky finding is fixed, and its spec green in a later re-test round or 3 unchanged reruns, before the feature close.
 - Coverage: a regression outside a gate set is found by the final run, not at its checkpoint; after a failed final run the fixes are proven only by the re-test suite above.
 
+## E2E setup (once per project)
+
+Runs before the first tier 3 `CHECK` of a project whose `project.md` `Commands:` has neither an `e2e shard` nor an `e2e fail-fast` line (each is a command or `none: <reason>`; a line, even `none`, means it was decided and is not run again).
+
+- **Who:** qc (`E2E-SETUP`), on the kept `full stack`; it edits only the e2e test dir and writes nothing in `project.md`; the manager records the result there after the user's yes.
+- **Scan, no full read:** the runner's config (workers, parallel mode, shard and max-failures flags), then `grep` for shared state: fixed ports, one shared test account or database, serial blocks, global setup that writes data.
+- **Trial:** the smoke set (none: the gate set), once serial and once sharded. A spec that passes serial and fails sharded shares state; fix only those specs (isolate their data or accounts). More than 3 such specs, or a fix that needs product code → `blocked` with the list and options; never guess.
+- **Result:** the proposed `project.md` lines: `e2e shard: <command> (workers <n>)` or `none: <reason>`; `e2e fail-fast: <flag, N=5>` or `none: <reason>`; plus the spec changes made.
+
 ## One stack per tier 3 run
 
 The stack build takes minutes; the e2e run takes most of a tier 3 run. Start the full stack once per tier 3 run and reuse it for everything on the same commit.
@@ -88,5 +97,5 @@ From `project.md` `Commands:`. When one is missing:
 - No `dev stack`: tier 2 runs on the `full stack`; say so in the report. If this keeps happening, the manager suggests a dev-stack task.
 - No `full stack`: tier 3 runs the local production build if `project.md` has a command for it; otherwise `blocked`.
 - No e2e runner: tiers 2 and 3 are manual or CLI checks; the report says so.
-- No `e2e shard`: the final run is serial; say so in the report. No `e2e fail-fast`: it runs to the end.
+- No `e2e shard` / `e2e fail-fast` line at all: the project was never set up; run "E2E setup" below before its first tier 3 run. A line `none: <reason>`: the final run is serial / runs to the end; say so in the report.
 - No smoke set: the gate set is the changed and focus specs; the report says so.
