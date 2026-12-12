@@ -41,6 +41,11 @@ A phase checkpoint runs a small e2e set; the whole suite runs once per feature.
   qc never widens the set by the import graph, an affected-specs command or app tags. It writes the set under the checklist header (`checklist-runs`). No runtime file in the diff: the set is empty and the gate row passes with `Note` `scope empty: <reason>`.
 - **Gate run:** the tier 3 run of a phase checkpoint: a fresh `full stack` in kept mode with its stack checks but without the e2e suite, then the gate set with the `e2e single spec` command, then every other tier 3 row and the browser rows on that same kept stack.
 - **Final run:** every e2e spec, once per feature, on the full stack of the feature's `HEAD`, after the last phase checkpoint and before the other feature checks. It is the row `Full e2e suite green on the full stack (final run)` (`T3 cli`, qc) of the feature checklist, with a `Note` naming the commit and `specs <n> of <n>`. It starts from a green tier 1.
+- **Fast final run:** a large suite runs sharded and stops early.
+  - **Shard:** the `e2e shard` command of `project.md` (the full suite split over workers; the project names the worker count) runs the final run, and a gate set too large to run serially.
+  - **Fail fast:** the `e2e fail-fast` flag of `project.md` (stop after N failures, N small) stops a broken run early. Specs the run did not reach are `not run`, never `pass`. With shards, the limit applies per shard.
+  - **Order:** when the runner takes a spec list, the smoke set and the specs added or changed in the feature diff run first.
+  - **Record:** a run that stopped leaves the row `failed`, `Note` `stopped at <n> failures after <k> of <total> specs, not run <m>`; qc keeps the not-run list in the run's report file. The row passes only when every spec of the suite has passed in some round.
 - **Carried results:** every phase checkpoint passed its tier 3 rows, so the feature checklist keeps each passed phase row `pass` (`Note` `phase <checkpoint> <date>`) and never resets one; apart from the final run its own tier 3 rows are `n/a` (`Note` naming the phase rows that cover them). No task and no phase checkpoint runs the full suite unless the user asks.
 - **Older checklists:** a `Scoped e2e suite green on the full stack` row, whatever command it names, runs as the gate row, `Note` `gate set`.
 
@@ -55,7 +60,7 @@ A phase checkpoint runs a small e2e set; the whole suite runs once per feature.
 | `app` | product code of one or more apps or packages, nothing of `stack` | a fresh run; once `project.md` has an `in-place rebuild` command: rebuild and recreate only the changed apps on the kept stack, then the run's suite on it with the `e2e single spec` command |
 | `test-only` | only the e2e test package | the **retry set** on the kept stack with the `e2e single spec` command: the failed specs plus every spec that imports a changed shared e2e file (outside the spec files); no rebuild, no restart |
 
-- **The run's suite** of a re-test round: the failed specs and the specs the fix commits add or change; fix kind `stack` or `app` also runs the smoke set. The gate set and the full suite are never run a second time.
+- **The run's suite** of a re-test round: the failed specs and the specs the fix commits add or change; fix kind `stack` or `app` also runs the smoke set. After a run that stopped early ("Fast final run"), the first re-test round also runs the specs it did not reach, so the suite completes without rerunning the specs that passed (a failure late in the run leaves few not-run specs; an early one leaves many, the same work the unstopped run would have done). The gate set and the full suite are never run a second time.
 - qc writes the fix kind and what it ran in the row `Note`: `retry set: <specs>`, `in-place: <apps>, <suite>` or `fresh, <suite>`.
 - **Flaky failure:** a spec failure that does not come back in 2 unchanged reruns of that spec on the same stack. qc records it as a flaky finding (qc owns the spec); the gate or final-run row passes with `Note` `flaky: <spec>, finding <id>`. Every flaky finding is fixed, and its spec green in a later re-test round or 3 unchanged reruns, before the feature close.
 - Coverage: a regression outside a gate set is found by the final run, not at its checkpoint; after a failed final run the fixes are proven only by the re-test suite above.
@@ -83,4 +88,5 @@ From `project.md` `Commands:`. When one is missing:
 - No `dev stack`: tier 2 runs on the `full stack`; say so in the report. If this keeps happening, the manager suggests a dev-stack task.
 - No `full stack`: tier 3 runs the local production build if `project.md` has a command for it; otherwise `blocked`.
 - No e2e runner: tiers 2 and 3 are manual or CLI checks; the report says so.
+- No `e2e shard`: the final run is serial; say so in the report. No `e2e fail-fast`: it runs to the end.
 - No smoke set: the gate set is the changed and focus specs; the report says so.
