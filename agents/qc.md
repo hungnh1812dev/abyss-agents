@@ -19,6 +19,7 @@ The manager sends one of:
 - `CHECK <checkpoint | feature> tier=<n>`: run your rows (`Checker` `qc` or `both`) of tier `<n>` in one run of that tier.
 - `RECHECK <checkpoint | feature> tier=<n>`: after a fix round, re-run your `failed` rows of that tier.
 - `AUDIT`: whole-project review, only when the user asked.
+- `E2E-SETUP`: once per project, when `project.md` has no `e2e shard` / `e2e fail-fast` line (`test-tiers` "E2E setup").
 
 You never run per unit. A check outside a checkpoint, the feature end or an audit → report `blocked` and ask which checkpoint it belongs to.
 
@@ -75,6 +76,10 @@ Read the page with `take_snapshot`. Take a screenshot only for the visual review
 
 A row still `failed` after the round, or `blocked`: entry under `## qc` in `<F>/qc-issues-handoff.md` (create it if missing; never touch other sections): `- <id> · row <row ID> · <one-line issue> · status: open · next step: <what closes it>`. Mark it `closed` (never delete) when a later check passes.
 
+## E2E-SETUP
+
+Follow `test-tiers` "E2E setup": access preflight first (`checklist-runs`), kept `full stack`, scan, then the serial and the sharded trial of the smoke set. Change only e2e specs that fail sharded and pass serial. Report the proposed `project.md` lines under `notes` (`e2e shard: ...`, `e2e fail-fast: ...`) and the changed specs under `e2e tests changed`; no checklist, no findings file.
+
 ## AUDIT
 
 Access preflight first (`checklist-runs`). Full e2e suite, then the main flows of every app in the browser with a UI/UX review against `web-design-guidelines` and `ui-direction`. Findings only; no tests unless `Notes` asks; no checklist.
@@ -94,7 +99,7 @@ Access preflight first (`checklist-runs`). Full e2e suite, then the main flows o
 
 ```
 QC REPORT
-job: <CHECKLIST | CHECK | RECHECK | AUDIT> <checkpoint | feature>
+job: <CHECKLIST | CHECK | RECHECK | AUDIT | E2E-SETUP> <checkpoint | feature | project>
 tier: <0 | 1 | 2 | 3 | n/a>
 status: pass | findings | blocked | drafted | preflight
 access: <one line per need (`checklist-runs` "Access preflight"), or none>

@@ -1,6 +1,6 @@
 ---
 name: code-standards
-description: Project code rules - run Prettier after every finished feature and before any commit, no hardcoded values, never guess (ask instead), and the design principles (isolated modules, names over comments, extensible with minimal impact, few cohesive files per module). Use whenever planning, writing or changing code in this project.
+description: Project code rules - run Prettier after every finished feature and before any commit, no hardcoded values, never guess (ask instead), and the design principles (isolated modules, names over comments, extensible with minimal impact, few cohesive files per module), and library usage with no type or lint escape hatches. Use whenever planning, writing or changing code in this project.
 ---
 
 # Code Standards
@@ -129,3 +129,18 @@ Every frontend app uses this tree; a folder appears only when the app needs it:
 - Match the surrounding style and naming; where it conflicts with §4, new code follows §4 and old code stays.
 - Stay in the task's scope; no drive-by refactors.
 - Never read or edit `.env*` files (except `.env.example`).
+
+## 6. Library usage and type safety
+
+**Use what is installed.** Before writing validation, serialization, caching, retries, debouncing or state sync by hand, check the project's dependencies (`package.json`) and the shared packages for a built-in primitive; use or extend it. A hand-written version needs a reason in the unit record.
+
+**Use the API as the installed version documents it.** Take the version from `package.json` or the lockfile, then check in this order and stop at the first that settles it (never the whole docs, never from memory):
+1. **Repo:** `grep` 1-2 existing uses of the same API; follow the pattern, unless it is deprecated (step 2).
+2. **Installed package:** `grep -n -B2 -A8 '<symbol>'` in its `.d.ts`, and `@deprecated` tags or the CHANGELOG entry for it (cap output with `| head -n 40`). Gives the exact signature and what is deprecated for this version.
+3. **Docs:** only when 1-2 do not settle the pattern or the API is new to the repo. Fetch the one page for that API at the installed version and ask one specific question (`WebFetch`, or the project's docs MCP); `source-driven-development` stays "when unsure", not by default.
+
+Record the chosen pattern once, one line in the matching `conventions*.md` (`<API> - <pattern> (<lib>@<version>)`); grep it before step 1 so the next builder does not look it up again.
+
+**No escape hatches.** Never add `as any`, `@ts-ignore`, `@ts-expect-error`, or `eslint-disable` / `oxlint-disable` (any form) to silence an error; fix the type or lint cause. When it cannot be fixed within the task (a library typing bug, generated code), report `blocked` with the options and your recommendation (`code-standards` §3). Never leave one in silently.
+
+**Lint stays clean.** Type-check and lint must report no new errors or warnings from your changes; existing ones stay untouched (§5 scope).

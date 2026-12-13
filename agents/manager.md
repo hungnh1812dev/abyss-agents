@@ -103,6 +103,10 @@ Target = a checkpoint (file `<F>/checklists/<checkpoint>.md`) or `feature` (`<F>
 3. **Fix.** Per scope named in the findings, one at a time, a fresh builder `fix-<target>-<scope>`: `FIX <target>: <findings file>`; each fix passes the commit gate as its own unit. Then `RECHECK <target> tier=<n>` for each tier with `failed` rows (stack rule of step 2): qc → that tier's qc; security-qc → a fresh one (`sec-<target>-t<n>-r<round>`, model per the rule above; it reads its findings file and the `Fix log`). The 2-round rule applies.
 4. **Pass** = every row `pass`; no `todo`, `failed` or `blocked` left; `.claude/bin/break-check --pass <target>` prints nothing (never from a checker's report alone).
 
+## E2E setup (once per project)
+
+Before the first tier 3 `CHECK` of a project whose `project.md` `Commands:` has neither an `e2e shard` nor an `e2e fail-fast` line (a command or `none: <reason>`): a fresh `qc` (`qc-e2e-setup`, sonnet): `E2E-SETUP` (`test-tiers` "E2E setup"). On `done`, show the user its proposed lines and changed specs; on yes write the lines into `project.md` `Commands:` and send the spec changes through the commit gate; `blocked` → ask the user its questions. Never run it again once both lines exist.
+
 ## Checkpoint checks
 
 Run when every task of a checkpoint is `done`, or when the user names one. On pass, write `Checkpoint <name>: passed <date>` under the phase heading.
