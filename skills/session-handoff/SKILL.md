@@ -22,7 +22,7 @@ Live files hold only what is still open. Code history is in git, module details 
   archive/fixes.md               one line per closed fix: FX<n> <title> · <hash>
 ```
 
-Module docs (`<docs_dir>/modules/`) and the generated index `<docs_dir>/modules/MODULES.md` are the long-term map of the code; builders keep them current in every task (`worker-flow`). Spec, task and phases files, design docs, ADRs and e2e tests live where `project.md` says; they are never in `<F>` and never deleted at close.
+Module docs (`<docs_dir>/modules/`) and the generated index `<docs_dir>/modules/MODULES.md` (when `module_index` is not null) are the long-term map of the code; builders keep them current in every task (`worker-flow`). Spec, task and phases files, design docs, ADRs and e2e tests live where `project.md` says; they are never in `<F>` and never deleted at close.
 
 ## Files
 

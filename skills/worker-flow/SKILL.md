@@ -65,7 +65,7 @@ Exit: docs match the code; `.claude/bin/module-index --check` prints nothing.
 
 ## 6. Finish
 
-1. Code changed: run `graphify update .` (when `graphify-out/` exists) so the checkers' graph is current, then `.claude/bin/module-index` and `.claude/bin/module-index --check`.
+1. Code changed: when `code_graph` is not null and its folder exists, run its update command (`graphify update .` for graphify) so the checkers' graph is current; then `.claude/bin/module-index` and `.claude/bin/module-index --check` (skip both when `module_index` is null).
 2. Re-read your diff against §4: no duplicated responsibility, no "what" comments a better name would replace, no scattered edits in unrelated modules, no split finer than §4.4. Fix what you find.
 3. Format the changed files (`code-standards`); re-run the tests if formatting changed anything.
 4. Write the proposed commit message (`commit-convention`).

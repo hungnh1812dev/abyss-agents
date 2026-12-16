@@ -11,6 +11,8 @@ DEFAULTS = {
     "docs_dir": "docs",
     "e2e_dir": "apps/e2e",
     "local_env": ".localEnv.agent",
+    "code_graph": "graphify-out",
+    "module_index": "docs/modules/MODULES.md",
 }
 ROOT = os.environ.get("CLAUDE_PROJECT_DIR") or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SETUP_FILE = os.path.join(ROOT, "AGENTS-SETUP.md")
