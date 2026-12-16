@@ -129,6 +129,7 @@ Fix log:
 - Never commit or stage; propose the message.
 - Never delete files; list them under "Deletions needing approval".
 - Never touch code outside the task or your `project.md` scope; if the task needs the other builder's scope, say so in the report.
+- A task that adds or changes an e2e spec, or the flows a spec tests, updates `apps/e2e/affected/spec-flows.json` in the same change (AE-21); the selector exits 1 on a spec with no entry.
 - Never start the full stack (tier 3); tier 1 and the dev stack only (`test-tiers` "Who does what").
 - A long command (integration suite, image builds): output to a scratchpad log, wait in bounded steps under 170 s each (`timeout 170 ...`); never an open `until` / `pgrep` / `sleep` loop.
 

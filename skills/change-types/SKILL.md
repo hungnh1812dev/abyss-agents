@@ -42,4 +42,4 @@ One line per change under `## Unreleased` in the changelog (`Release:` `Changelo
 
 ## Release
 
-`release-tag` reads the `## Unreleased` types: any `Break` → major, else any `Feature` → minor, else any `BugFixed` → patch, else (only `Chore`) no bump. Never "minor because it is the usual".
+`scripts/release.sh spec` suggests each bump from the `## Unreleased` types: any `Break` → major, else any `Feature` → minor, else any `BugFixed` → patch, else (only `Chore`) none. The user confirms each level. Never "minor because it is the usual".
