@@ -79,6 +79,8 @@ checklist: <file, or none> · rows run: <IDs: status, ...> · rows added: <IDs, 
 qc-issues-handoff: <new or closed entry ids, or none>
 tier: <1 | 2 | 3> (<stack used, or none>)
 dynamic: done (<host>) | skipped (tier 1 / app not running) | partial (<items not verified dynamically, needs tier 3>)
+session: <min> min · slow: yes (over 35 min) | no
+runs: <one ledger line per tier 2 or 3 stack run (`test-tiers` "Session time report"), or none>
 audit: <one-line summary, or n/a (no dependency change)>
 questions: <numbered list, or none>
 ```

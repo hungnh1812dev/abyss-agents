@@ -108,6 +108,8 @@ access: <one line per need (`checklist-runs` "Access preflight"), or none>
 findings_file: <path, or none (deleted / not needed)>
 e2e tests changed: <paths, or none>
 e2e run: pass (<n>) | fail (details in findings file)
+session: <min> min · slow: yes (over 35 min) | no
+runs: <one ledger line per e2e run (`test-tiers` "Session time report"), or none>
 stack: <up <url> HEAD <hash> (started | reused) | down | none>
 checklist: <file> · rows run: <IDs: status, ...> · rows added: <IDs, or none> · tiers with rows: <qc's tiers, for CHECKLIST>
 qc-issues-handoff: <new or closed entry ids, or none>
