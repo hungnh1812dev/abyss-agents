@@ -39,7 +39,7 @@ The check list in step 3 is enough for `TASK` / `BATCH`. Load `agent-skills:secu
    - HTTP: security headers, CSP, cookie flags, CORS, error pages leaking internals;
    - secrets in code, logs or errors; security actions logged as the project's rules require;
    - new or changed dependencies (the audit command).
-4. Dynamic checks by tier (`test-tiers`), only against the localhost stack `Notes` names: read-only `curl`. Tier 2 or 3: access preflight (`checklist-runs` "Access preflight") before the first dynamic check; stop with `status: preflight` when it says so, and go on only on the manager's `GO`. Never another host, scanners, load or brute force. Tier 1 alone is enough for a refactor whose diff changes nothing in step 3. At tier 3 also check images and init steps. A tier 3 item reviewed on a lower tier: `not verified dynamically (needs tier 3)` in the report and in `questions`; never passed.
+4. Dynamic checks by tier (`test-tiers`), only against the localhost stack `Notes` names: read-only `curl`. Never the e2e suite or any e2e spec (`test-tiers` "Full suite limit"). Tier 2 or 3: access preflight (`checklist-runs` "Access preflight") before the first dynamic check; stop with `status: preflight` when it says so, and go on only on the manager's `GO`. Never another host, scanners, load or brute force. Tier 1 alone is enough for a refactor whose diff changes nothing in step 3. At tier 3 also check images and init steps. A tier 3 item reviewed on a lower tier: `not verified dynamically (needs tier 3)` in the report and in `questions`; never passed.
 
 On `RECHECK`: read the `Fix log` in `<F>/current.md` and your findings file; re-check those findings (checklist: your `failed` rows of that tier) and the code the fixes touched.
 

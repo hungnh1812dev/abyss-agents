@@ -63,6 +63,7 @@ A phase checkpoint runs a small e2e set; the whole suite runs once per feature.
 - **The run's suite** of a re-test round: the failed specs and the specs the fix commits add or change; fix kind `stack` or `app` also runs the smoke set. After a run that stopped early ("Fast final run"), the first re-test round also runs the specs it did not reach, so the suite completes without rerunning the specs that passed (a failure late in the run leaves few not-run specs; an early one leaves many, the same work the unstopped run would have done). The gate set and the full suite are never run a second time.
 - qc writes the fix kind and what it ran in the row `Note`: `retry set: <specs>`, `in-place: <apps>, <suite>` or `fresh, <suite>`.
 - **Flaky failure:** a spec failure that does not come back in 2 unchanged reruns of that spec on the same stack. qc records it as a flaky finding (qc owns the spec); the gate or final-run row passes with `Note` `flaky: <spec>, finding <id>`. Every flaky finding is fixed, and its spec green in a later re-test round or 3 unchanged reruns, before the feature close.
+- **Full suite limit:** the full suite runs at most once per feature (its final run) and at most once per qc session; a re-test round never runs it, and security-qc never runs the e2e suite or any e2e spec. A second full run needs the user's request.
 - Coverage: a regression outside a gate set is found by the final run, not at its checkpoint; after a failed final run the fixes are proven only by the re-test suite above.
 
 ## E2E setup (once per project)
