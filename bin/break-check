@@ -4,7 +4,7 @@
 Hooks (`break-check --hook`, registered in .claude/settings.json; silent when all is well, so they cost no tokens):
   Stop          the manager's last message asks for a session break (`Session break ...`) while the state
                 files are not ready -> block the stop with the list of problems (once; a second stop passes)
-  SessionEnd    snapshot the feature folder, git status and the transcript path into .agent-state/.breaks/
+  SessionEnd    snapshot the feature folder, git status and the transcript path into <status_dir>/.breaks/
   SessionStart  the state is not ready -> name the problems and the latest snapshot to compare with
 
 CLI (prints nothing and exits 0 when the gate holds):
@@ -17,10 +17,12 @@ CLI (prints nothing and exits 0 when the gate holds):
 Paths are relative to the project root, whatever the session's cwd. Any error lets the hook call through.
 """
 import glob, json, os, re, shutil, subprocess, sys, time
+from agents_setup import need
 
 PROJECT_DIR = os.environ.get("CLAUDE_PROJECT_DIR") or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-FEATURES_FILE = ".agent-state/features.md"
-BREAKS_DIR = ".agent-state/.breaks"
+STATUS = need("status_dir", 0)
+FEATURES_FILE = os.path.join(STATUS, "features.md")
+BREAKS_DIR = os.path.join(STATUS, ".breaks")
 KEEP_BREAKS = 5
 FEATURE_CHECKLIST = "CHECKLIST.md"
 MTIME_SLACK_S = 2
@@ -37,7 +39,7 @@ def feature_dir():
     except OSError:
         return None
     active = [c for c in rows if len(c) > 4 and c[3].startswith("in-progress")]
-    return os.path.normpath(os.path.join(".agent-state", active[0][4])) if len(active) == 1 else None
+    return os.path.normpath(os.path.join(STATUS, active[0][4])) if len(active) == 1 else None
 
 
 def read(path):
@@ -142,7 +144,7 @@ def last_assistant_text(event):
 def snapshot(f, event):
     stamp = time.strftime("%Y%m%d-%H%M%S")
     dest = os.path.join(BREAKS_DIR, stamp)
-    shutil.copytree(f, os.path.join(dest, os.path.basename(f)), ignore=shutil.ignore_patterns(".agent-state"))
+    shutil.copytree(f, os.path.join(dest, os.path.basename(f)), ignore=shutil.ignore_patterns(os.path.basename(os.path.normpath(STATUS))))
     git = lambda *a: subprocess.run(["git", *a], capture_output=True, text=True, timeout=10).stdout.strip()
     status = git("status", "--short").splitlines()
     with open(os.path.join(dest, "meta.txt"), "w") as fh:

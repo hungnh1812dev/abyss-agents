@@ -20,10 +20,11 @@ RECHECK, FIX, REPLAN, SPEC, ...); any other Agent or SendMessage call passes. Ru
   board says `Size: medium` or `Size: large`.
 - Break points: once a TASK or BATCH named in the board's `Breaks:` line ran, a TASK or BATCH of other
   tasks is denied (FIX and RECHECK of that unit still pass).
-State: .agent-state/.session-gate.json under the project root (git-ignored), whatever the session's cwd.
+State: <status_dir>/.session-gate.json under the project root (git-ignored), whatever the session's cwd.
 Any error lets the call through.
 """
 import json, os, re, sys, time
+from agents_setup import need
 
 # The state paths below are relative to the project root, never to the session's cwd (a `cd` into a
 # subfolder would otherwise start a second state file there).
@@ -31,9 +32,10 @@ PROJECT_DIR = os.environ.get("CLAUDE_PROJECT_DIR") or os.path.dirname(os.path.di
 CONTEXT_LIMIT = 150_000
 MIN_GROWTH = 20_000
 CHECKLIST_LIMIT = 40_000
-STATE_FILE = ".agent-state/.session-gate.json"
+STATUS = need("status_dir", 0)
+STATE_FILE = os.path.join(STATUS, ".session-gate.json")
 STATE_TTL_S = 2 * 24 * 3600
-FEATURES_FILE = ".agent-state/features.md"
+FEATURES_FILE = os.path.join(STATUS, "features.md")
 BOARD_LINE = re.compile(r"^(Size|Breaks):[ \t]*(.*)$", re.M)
 TIERS = re.compile(r"\btier=(\S+)")
 TASK_ID = re.compile(r"\b[A-Z][A-Z0-9]*-\d+\b")
@@ -83,7 +85,7 @@ def board_plan():
         for row in open(FEATURES_FILE):
             cells = [c.strip() for c in row.split("|")]
             if len(cells) > 4 and cells[3].startswith("in-progress"):
-                lines = dict(BOARD_LINE.findall(open(os.path.join(".agent-state", cells[4], "board.md")).read()))
+                lines = dict(BOARD_LINE.findall(open(os.path.join(STATUS, cells[4], "board.md")).read()))
                 return (lines.get("Size", "").split() or [""])[0], TASK_ID.findall(lines.get("Breaks", ""))
     except OSError:
         pass
@@ -103,9 +105,9 @@ def resume_note():
         names = ", ".join(f"{c[2]} #{c[1]}" for c in active)
         return f"Resume: {len(active)} features in progress ({names}); ask the user which to work on."
     num, name, folder = active[0][1], active[0][2], active[0][4]
-    note = f"Resume: .agent-state/{folder} ({name}, #{num} in features.md, in-progress)"
+    note = f"Resume: {STATUS}/{folder} ({name}, #{num} in features.md, in-progress)"
     try:
-        nxt = next((l.strip() for l in open(os.path.join(".agent-state", folder, "handoff.md")) if l.startswith("Next:")), "")
+        nxt = next((l.strip() for l in open(os.path.join(STATUS, folder, "handoff.md")) if l.startswith("Next:")), "")
     except OSError:
         nxt = ""
     return note + ("\n" + nxt if nxt else "")

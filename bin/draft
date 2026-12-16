@@ -13,20 +13,22 @@ Usage (from any folder of the repo; <name> is the planner job's agent name, e.g.
                                  `git merge-file`); a clash is left as conflict markers in the draft copy
   draft drop <name>              remove the draft
 
-Edit the copies under .agent-state/drafts/<name>/<path>; never the repo files while a draft is open.
+Edit the copies under <status_dir>/drafts/<name>/<path>; never the repo files while a draft is open.
 Prints nothing and exits 0 when apply, drop or start succeed.
 """
 import difflib, hashlib, json, os, re, shutil, subprocess, sys
+from agents_setup import need
 
 PROJECT_DIR = os.environ.get("CLAUDE_PROJECT_DIR") or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-DRAFTS_DIR = ".agent-state/drafts"
+STATUS = need("status_dir")
+DRAFTS_DIR = os.path.join(STATUS, "drafts")
 BASE_FILE = ".base.json"
 BASE_COPIES = ".base"
 CONFLICT_MARKER = "<<<<<<< draft"
 NEW = "new"
 NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 MODULE_INDEX = ".claude/bin/module-index"
-INDEXED_DOCS = ("docs/", "SPEC.md")
+INDEXED_DOCS = (need("docs_dir") + "/", "SPEC.md")
 
 
 def fail(message):
@@ -38,7 +40,7 @@ def checked_path(path):
     """A repo-relative path a draft may hold; exits on anything outside the repo or off limits."""
     rel = os.path.normpath(path)
     first = rel.split(os.sep)[0]
-    if os.path.isabs(path) or rel.startswith("..") or first in (".git", ".agent-state"):
+    if os.path.isabs(path) or rel.startswith("..") or first in (".git", os.path.normpath(STATUS).split(os.sep)[0]):
         fail(f"{path}: not a repo file a draft may change")
     if os.path.basename(rel).startswith(".env") and os.path.basename(rel) != ".env.example":
         fail(f"{path}: .env files are off limits")
