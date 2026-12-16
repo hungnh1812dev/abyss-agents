@@ -78,7 +78,9 @@ A row still `failed` after the round, or `blocked`: entry under `## qc` in `<F>/
 
 ## E2E-SETUP
 
-Follow `test-tiers` "E2E setup": access preflight first (`checklist-runs`), kept `full stack`, scan, then the serial and the sharded trial of the smoke set. Change only e2e specs that fail sharded and pass serial. Report the proposed `project.md` lines under `notes` (`e2e shard: ...`, `e2e fail-fast: ...`) and the changed specs under `e2e tests changed`; no checklist, no findings file.
+Follow `test-tiers` "E2E setup" only while `project.md` has no `e2e shard` or `e2e fail-fast` line; both are `none` now (one worker in file order), so it does not run. Report the changed specs under `e2e tests changed`; no checklist, no findings file.
+
+- **Spec map:** a new or changed e2e spec in a run updates `apps/e2e/affected/spec-flows.json` in the same change (AE-21); the selector exits 1 on a spec with no entry.
 
 ## AUDIT
 
