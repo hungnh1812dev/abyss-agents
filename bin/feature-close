@@ -4,7 +4,7 @@
 Usage (from the repo root):
   .claude/bin/feature-close --check    fail when a done feature breaks the close rules
 
-Rules checked for each `done` row of .agent-state/features.md (session-handoff, "Files" table):
+Rules checked for each `done` row of <status_dir>/features.md (session-handoff, "Files" table):
   - the feature folder keeps only SUMMARY.md and CHECKLIST.md (git-ignored entries are not counted)
   - the Summary column links the folder's SUMMARY.md
   - SUMMARY.md exists
@@ -14,11 +14,12 @@ Prints one line per violation and exits 1; prints nothing and exits 0 when all d
 """
 
 import os
+from agents_setup import need
 import re
 import subprocess
 import sys
 
-STATE = ".agent-state"
+STATE = need("status_dir")
 FEATURES = os.path.join(STATE, "features.md")
 ALLOWED = {"SUMMARY.md", "CHECKLIST.md"}
 

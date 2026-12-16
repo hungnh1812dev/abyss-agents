@@ -2,6 +2,9 @@
 """Token use per manager session and subagent type, and the biggest Read/Bash outputs, from Claude Code transcripts.
 Usage: .claude/bin/tokstats [YYYY-MM-DD]   (run from the repo; default: last 14 days)"""
 import json, glob, os, re, sys, collections, subprocess, datetime
+from agents_setup import need
+
+STATUS = need("status_dir", 0)
 repo = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True).stdout.strip() or os.getcwd()
 root = os.path.expanduser("~/.claude/projects/" + re.sub(r"[^A-Za-z0-9]", "-", repo))
 since = sys.argv[1] if len(sys.argv) > 1 else (datetime.date.today() - datetime.timedelta(days=14)).isoformat()
@@ -40,7 +43,7 @@ for f in glob.glob(f"{root}/*/subagents/*.jsonl"):
                 name, inp = pending.pop(x["tool_use_id"]); n = txtlen(x.get("content"))
                 if name == "Read":
                     p = inp.get("file_path", "").replace(repo + "/", "")
-                    p = re.sub(r"\.agent-state/features/[^/]+/", ".agent-state/features/<F>/", p)
+                    p = re.sub(re.escape(STATUS) + r"/features/[^/]+/", STATUS + "/features/<F>/", p)
                     reads[p][0] += 1; reads[p][1] += n
                 elif name == "Bash":
                     cmd = re.sub(r"^cd \S+\s*(&&|;|\n)\s*", "", inp.get("command", "").strip())   # the real command, not the cd

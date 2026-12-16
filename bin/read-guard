@@ -10,14 +10,16 @@ A Bash command containing `# full-output` passes. Any error lets the call throug
 """
 import json, os, re, shlex, subprocess, sys
 
+from agents_setup import path as setup_path
+
 MAX_BYTES = 12_000
 MAX_LINES = 150
 MAX_DIFF_LINES = 400
 BINARY = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".pdf", ".ipynb", ".ico")
 SUMMARY_FLAGS = ("--stat", "--name-only", "--name-status", "--numstat", "--shortstat", "--quiet", "--check")
 LEAN = ("read one part: `.claude/bin/section <file> <heading | --id ID | --toc>`, "
-        "`graphify explain \"<file or symbol>\"` then a line range, `grep -n` with capped output, "
-        "or Read with offset/limit")
+        + ("`graphify explain \"<file or symbol>\"` then a line range, " if setup_path("code_graph") else "a line range from `grep -n`, ")
+        + "`grep -n` with capped output, or Read with offset/limit")
 
 
 def deny(reason):
