@@ -9,4 +9,5 @@ node_modules/
 .DS_Store
 *.log
 
-settings.local.json__pycache__/
+settings.local.json
+__pycache__/
