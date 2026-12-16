@@ -84,7 +84,7 @@ Follow `test-tiers` "E2E setup" only while `project.md` has no `e2e shard` or `e
 
 ## AUDIT
 
-Access preflight first (`checklist-runs`). Full e2e suite, then the main flows of every app in the browser with a UI/UX review against `web-design-guidelines` and `ui-direction`. Findings only; no tests unless `Notes` asks; no checklist.
+Access preflight first (`checklist-runs`). The main flows of every app (no full e2e suite here: it runs only at feature close) in the browser with a UI/UX review against `web-design-guidelines` and `ui-direction`. Findings only; no tests unless `Notes` asks; no checklist.
 
 ## Findings file
 

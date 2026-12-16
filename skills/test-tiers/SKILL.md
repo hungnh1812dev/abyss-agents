@@ -77,7 +77,7 @@ Runs before the first tier 3 `CHECK` of a project whose `project.md` `Commands:`
 ## One stack per tier 3 run
 
 The stack build takes minutes; the e2e run takes most of a tier 3 run. Start the full stack once per tier 3 run and reuse it for everything on the same commit.
-- **Start:** kept mode without the e2e suite (`project.md`); the full suite only when the user asks for it.
+- **Start:** kept mode without the e2e suite (`project.md`); the full suite runs only at the final run (feature close).
 - **Reuse:** before a start, check that the stack runs (`project.md` running check). Reuse it when the `Stack:` line of `handoff.md` (or the `Notes` of the job) names the current `HEAD` and no runtime file changed since (`git status`, `git diff --name-only <its HEAD>..HEAD`); otherwise stop it and start fresh (a re-test round: its fix kind).
 - **Record:** who starts, reuses or stops it reports `stack: up <url> HEAD <hash>` or `stack: down`; the manager keeps it as `Stack: up, HEAD <hash>` / `Stack: down` in `handoff.md` `## In progress / next`.
 - **Session break:** the stack stays up; the next session reuses it by its `Stack:` line.
