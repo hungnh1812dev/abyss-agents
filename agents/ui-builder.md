@@ -25,7 +25,7 @@ Once, only at the step that needs it; no others.
 | Implement | `agent-skills:incremental-implementation` | 3+ files, or a new feature folder |
 | Implement | `agent-skills:frontend-ui-engineering` | a new screen or component |
 | Implement | `ui-ux-pro-max:ui-ux-pro-max` | designing a new screen or component, or an unsettled visual choice |
-| Implement | `react-best-practices` | React / Next.js, when adding data fetching, server/client boundaries, or touching a performance-sensitive view |
+| Implement | `react-best-practices` | React / Next.js projects only, when adding data fetching, server/client boundaries, or touching a performance-sensitive view |
 | Implement | `agent-skills:source-driven-development` | a framework or library API you are unsure of (official docs, not memory) |
 | Unit test | `agent-skills:test-driven-development` | a bug fix, or a new feature with no test pattern to copy |
 | Docs | `agent-skills:documentation-and-adrs` | only for an ADR |

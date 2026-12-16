@@ -16,7 +16,7 @@ Test scope: <phase base>..<hash> · smoke: <n specs> · changed: <specs> · focu
 
 | ID | Description | Input | Expected output | Checker | Method | Source | Status | Note |
 |---|---|---|---|---|---|---|---|---|
-| CLG-1 | Init container uses DB keys only | LG-db-1 | `docker compose ... config api-init` lists only `NODE_ENV`, `DB_*` | qc | T3 cli | planner | pass | - |
+| CLG-1 | Init container uses DB keys only | LG-db-1 | `<config command from project.md> api-init` lists only `NODE_ENV`, `DB_*` | qc | T3 cli | planner | pass | - |
 ```
 
 - `Checker`: `qc`, `security-qc`, or `both` only when the row needs both. `Method`: `T<1-3> <cli | browser | static>`, the lowest tier that can show the row. `Source`: `planner`, `qc` or `security-qc`. `Status`: `todo`, `pass`, `failed`, `blocked`. `Note`: one short line (evidence, finding id, or the missing value).
@@ -30,7 +30,7 @@ Test scope: <phase base>..<hash> · smoke: <n specs> · changed: <specs> · focu
 A background checker cannot answer a permission prompt: a call outside the allowlist is denied and the round is lost. So before any tier 2 or 3 run (`CHECK`, `RECHECK`, a per-unit review, `AUDIT`), qc and security-qc work out what the run needs before the first row. Tier 1 runs skip it.
 
 1. **List the needs** from the rows of the tier (on `RECHECK` also the findings and `Fix log`):
-   - commands as permission patterns (`Bash(E2E_STACK=dev pnpm e2e:spec *)`, `Bash(curl -s http://localhost:8080/*)`) and MCP tools (`mcp__chrome-devtools__*`);
+   - commands as permission patterns (`Bash(<e2e single spec command from project.md> *)`, `Bash(curl -s http://localhost:8080/*)`) and MCP tools (`mcp__chrome-devtools__*`);
    - paths read or written outside your edit list;
    - `<local_env>` keys by name (never values); real or external values only the user has;
    - the stack and URLs; any action that writes data on the stack (create, edit or delete content, sign-in attempts) or leaves localhost.

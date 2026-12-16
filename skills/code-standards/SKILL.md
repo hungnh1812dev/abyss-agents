@@ -7,7 +7,7 @@ description: Project code rules - run Prettier after every finished feature and 
 
 ## 1. Format before every commit
 
-1. Use the project's `format` / `prettier` script, with the package manager of the lockfile (`pnpm-lock.yaml` → pnpm, `yarn.lock` → yarn, `bun.lockb` → bun, `package-lock.json` → npm).
+1. JavaScript projects: use the project's `format` / `prettier` script, with the package manager of the lockfile (`pnpm-lock.yaml` → pnpm, `yarn.lock` → yarn, `bun.lockb` → bun, `package-lock.json` → npm).
 2. No script: the formatter `project.md` names (JavaScript: `<pm> exec prettier --write <changed files>`).
 3. No formatter in the project: **ask** (`blocked`) before adding it or a config.
 4. Then lint and type-check, if the project has them.
