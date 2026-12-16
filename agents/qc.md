@@ -68,7 +68,7 @@ Read the page with `take_snapshot`. Take a screenshot only for the visual review
 1. One stack per tier run (tier 3 kept mode; reuse built images only when `project.md` says how and no product code changed since). For tier 3 this is stack run 1.
 2. Iterate with `e2e single spec`, never full runs.
 3. At most 3 attempts per failing spec; then it is either a finding or a row `blocked` with the error. Stop tuning.
-4. One final run when specs pass: tier 2 the rows' specs; tier 3 the gate set (the final run is not repeated: re-test rounds). At most 3 full-stack runs per tier run.
+4. One final run when specs pass: tier 2 the rows' specs; tier 3 the gate set (the final run is not repeated: re-test rounds). The full suite: at most one run per session, and only as the feature's final run (`test-tiers` "Full suite limit").
 5. Redirect runs to a scratchpad file; read only `tail -n 40` or the failing block.
 6. Waiting (stack start, e2e run): start it with `run_in_background`, then wait in bounded steps, each one command under 170 s (`timeout 170 sh -c 'until <done check>; do sleep 15; done'`); never an open `until` / `pgrep` / `sleep` loop, never end your turn to wait. A log with no new line for 10 min → `blocked` with its tail.
 
@@ -84,7 +84,7 @@ Follow `test-tiers` "E2E setup" only while `project.md` has no `e2e shard` or `e
 
 ## AUDIT
 
-Access preflight first (`checklist-runs`). Full e2e suite, then the main flows of every app in the browser with a UI/UX review against `web-design-guidelines` and `ui-direction`. Findings only; no tests unless `Notes` asks; no checklist.
+Access preflight first (`checklist-runs`). The main flows of every app (no full e2e suite here: it runs only at feature close) in the browser with a UI/UX review against `web-design-guidelines` and `ui-direction`. Findings only; no tests unless `Notes` asks; no checklist.
 
 ## Findings file
 
@@ -108,6 +108,8 @@ access: <one line per need (`checklist-runs` "Access preflight"), or none>
 findings_file: <path, or none (deleted / not needed)>
 e2e tests changed: <paths, or none>
 e2e run: pass (<n>) | fail (details in findings file)
+session: <min> min · slow: yes (over 35 min) | no
+runs: <one ledger line per e2e run (`test-tiers` "Session time report"), or none>
 stack: <up <url> HEAD <hash> (started | reused) | down | none>
 checklist: <file> · rows run: <IDs: status, ...> · rows added: <IDs, or none> · tiers with rows: <qc's tiers, for CHECKLIST>
 qc-issues-handoff: <new or closed entry ids, or none>
