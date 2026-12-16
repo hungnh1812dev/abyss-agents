@@ -1,6 +1,6 @@
 ---
 name: test-tiers
-description: How much runtime testing a unit or checklist needs - tier 1 unit + integration, tier 2 e2e against the apps in dev mode, tier 3 the full production-like stack - when each tier runs and who starts which stack. Project-agnostic; the commands come from `.agent-state/project.md`. Preloaded by the manager, planner, builders, qc and security-qc. Checklist format, access preflight and progress file - `checklist-runs`; `.localEnv.agent` and git in scratch copies - `local-env`.
+description: How much runtime testing a unit or checklist needs - tier 1 unit + integration, tier 2 e2e against the apps in dev mode, tier 3 the full production-like stack - when each tier runs and who starts which stack. Project-agnostic; the commands come from `<status_dir>/project.md`. Preloaded by the manager, planner, builders, qc and security-qc. Checklist format, access preflight and progress file - `checklist-runs`; `<local_env>` and git in scratch copies - `local-env`.
 ---
 
 # Test Tiers
@@ -12,7 +12,7 @@ The full stack is slow to build and start. Use the lowest tier that can show the
 | Tier | What runs | Enough for |
 |---|---|---|
 | **1** | The `unit test` and `integration test` commands. No stack | A behavior-preserving change (refactor, move, internal logic) with no change to a user flow, page or API response |
-| **2** | e2e single specs against the apps in dev mode (`dev stack`: backing services from ready images, no image build). For UI, qc also walks the changed screens with Chrome DevTools MCP | A changed user flow, page, endpoint or API response |
+| **2** | e2e single specs against the apps in dev mode (`dev stack`: backing services from ready images, no image build). For UI, qc also walks the changed screens with the browser tool `project.md` names MCP | A changed user flow, page, endpoint or API response |
 | **3** | The `full stack` (built images, proxy, production build and settings) with its stack checks, and the e2e specs of the run: the gate set at a phase checkpoint, the full suite at the final run | What dev mode cannot show (below); every phase checkpoint (gate run); once per feature (final run) |
 
 Tiers 2 and 3 start from a green tier 1.

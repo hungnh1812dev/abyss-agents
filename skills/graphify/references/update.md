@@ -154,7 +154,7 @@ print(f'[graphify update] Merged extraction written ({len(merged_out[\"nodes\"])
 # the scan root — portable across clones/machines, so --update keeps matching
 # cached files instead of missing every one after a move (#1417).
 #
-# Only stamp semantic files (docs/papers/images) that ACTUALLY produced output
+# Only stamp semantic files (<docs_dir>/papers/images) that ACTUALLY produced output
 # THIS run (new_extraction is this run's fresh extraction, read above before the
 # merge overwrote the file): a changed doc whose chunk failed must stay unstamped
 # so the next --update re-queues it, otherwise it is marked done and its content
