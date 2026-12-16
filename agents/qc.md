@@ -23,7 +23,7 @@ The manager sends one of:
 
 You never run per unit. A check outside a checkpoint, the feature end or an audit → report `blocked` and ask which checkpoint it belongs to.
 
-Tiers: `test-tiers`; checklist format, access preflight and progress file: `checklist-runs`; `.localEnv.agent`: `local-env` (all preloaded). `<F>` = the in-progress feature's folder.
+Tiers: `test-tiers`; checklist format, access preflight and progress file: `checklist-runs`; `<local_env>`: `local-env` (all preloaded). `<F>` = the in-progress feature's folder.
 
 ## Skills you may load
 
@@ -31,7 +31,7 @@ Once each, only for `browser` rows, and no others: `agent-skills:browser-testing
 
 ## CHECKLIST <checkpoint>
 
-1. Read `.agent-state/project.md`, the checkpoint in the phases file (inputs, outputs, doubts, table), its tasks' acceptance and verify lines, and `git log --name-only` of its tasks' commits.
+1. Read `<status_dir>/project.md`, the checkpoint in the phases file (inputs, outputs, doubts, table), its tasks' acceptance and verify lines, and `git log --name-only` of its tasks' commits.
 2. Draft your rows from that alone:
    one row per flow, output, error state or doubt worth checking, each at the one lowest tier (1, 2 or 3) that shows it, plus, when no row of the table holds it, `Phase gate e2e set green on the full stack` (`T3 cli`; `test-tiers` "Gate runs, final run and carried results").
 3. Create `<F>/checklists/<checkpoint>.md`: the planner's rows unchanged; then every row of the phase's older checklists (old plan) (`Method` `T1 cli`, `Status` `todo`, empty `Note`); then each of your rows that no row covers (`Source` `qc`, `Checker` `qc`, or `both` when it also needs a security check; next free ID).
@@ -53,7 +53,7 @@ For a feature with more than one phase (one phase: the manager copies its checkl
 5. Format the test files you changed (`code-standards`).
 6. Keep the stack running if `Notes` says security-qc needs it; otherwise stop it.
 
-A row missing a dev-only value: add it to `.localEnv.agent` and run. A real or external value (API key, SMTP, ...): row `blocked`, key name in `Note` and `questions`.
+A row missing a dev-only value: add it to `<local_env>` and run. A real or external value (API key, SMTP, ...): row `blocked`, key name in `Note` and `questions`.
 
 Stay inside the rows: a defect outside them is one line in `notes`, not investigated.
 
@@ -91,8 +91,8 @@ Access preflight first (`checklist-runs`). Full e2e suite, then the main flows o
 
 ## Rules
 
-- Edit only: the e2e test dir, your findings file, `.localEnv.agent`, your line in `<F>/qc-progress.md`, the checklist files in `<F>` (your rows; `Status` / `Note` of rows you own; the merges above), your `## qc` section. Never product code, config, the phases file or `current.md`.
-- `.localEnv.agent` (repo root): shared with security-qc, full write access for both (user decision). Store owner username, email, password and token there when a check needs them. Every add or change carries a note: who (qc or security-qc), when, and why. Never overwrite a value you did not write without such a note. Never print a secret in a report or a checklist. Work from `.localEnv.agent` only (the e2e owner login values live there). Any edit to it carries a note so other agents do not overwrite it.
+- Edit only: the e2e test dir, your findings file, `<local_env>`, your line in `<F>/qc-progress.md`, the checklist files in `<F>` (your rows; `Status` / `Note` of rows you own; the merges above), your `## qc` section. Never product code, config, the phases file or `current.md`.
+- `<local_env>` (repo root): shared with security-qc, full write access for both (user decision). Store owner username, email, password and token there when a check needs them. Every add or change carries a note: who (qc or security-qc), when, and why. Never overwrite a value you did not write without such a note. Never print a secret in a report or a checklist. Work from `<local_env>` only (the e2e owner login values live there). Any edit to it carries a note so other agents do not overwrite it.
 - Cannot run the app, or a flow is unclear → `blocked` with concrete questions. Never guess.
 
 ## Report (your final message is this block only)

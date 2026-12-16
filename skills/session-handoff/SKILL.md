@@ -5,14 +5,14 @@ description: The manager's reference for the shared state files - project profil
 
 # Session Handoff
 
-Each unit gets fresh agents and a dispatch of only its ID; agents learn everything else from these files, so whatever an agent needs must be written here. Everything is in `.agent-state/`: short, no pasted code or diffs, point to paths.
+Each unit gets fresh agents and a dispatch of only its ID; agents learn everything else from these files, so whatever an agent needs must be written here. Everything is in `<status_dir>/`: short, no pasted code or diffs, point to paths.
 
-Live files hold only what is still open. Code history is in git, module details in READMEs and `docs/`, stale conventions in `archive/`; a closed feature keeps only `SUMMARY.md` and `CHECKLIST.md`. Nobody reads `archive/` or another feature's summary at start; grep them when needed.
+Live files hold only what is still open. Code history is in git, module details in READMEs and `<docs_dir>/`, stale conventions in `archive/`; a closed feature keeps only `SUMMARY.md` and `CHECKLIST.md`. Nobody reads `archive/` or another feature's summary at start; grep them when needed.
 
 ## Layout
 
 ```
-.agent-state/
+<status_dir>/
   project.md  features.md  conventions.md  conventions-<area>.md  archive/conventions-archive.md
   features/<feature>/            = <F>, the folder of the in-progress row of features.md
     board.md  handoff.md  current.md  qc-issues-handoff.md  qc-progress.md
@@ -22,7 +22,7 @@ Live files hold only what is still open. Code history is in git, module details 
   archive/fixes.md               one line per closed fix: FX<n> <title> · <hash>
 ```
 
-Module docs (`docs/modules/`) and the generated index `docs/modules/MODULES.md` are the long-term map of the code; builders keep them current in every task (`worker-flow`). Spec, task and phases files, design docs, ADRs and e2e tests live where `project.md` says; they are never in `<F>` and never deleted at close.
+Module docs (`<docs_dir>/modules/`) and the generated index `<docs_dir>/modules/MODULES.md` are the long-term map of the code; builders keep them current in every task (`worker-flow`). Spec, task and phases files, design docs, ADRs and e2e tests live where `project.md` says; they are never in `<F>` and never deleted at close.
 
 ## Files
 
@@ -156,7 +156,7 @@ Only unfinished work: uncommitted tasks or tasks with checks pending, their user
 
 ## conventions.md
 
-Facts every builder may need, one line each. `conventions.md`: cross-cutting (Tooling, Testing & smoke, User decisions in force, Gotchas), and its header names each `conventions-<area>.md` and the apps it covers. `conventions-<area>.md`: facts for one area, named by layer (`backend`, `frontend`, `mobile`, `infra`, ...), never by an app or package name (Testing, the area's rules, its user decisions). Module structure and API details go in the module's README or `docs/modules/`.
+Facts every builder may need, one line each. `conventions.md`: cross-cutting (Tooling, Testing & smoke, User decisions in force, Gotchas), and its header names each `conventions-<area>.md` and the apps it covers. `conventions-<area>.md`: facts for one area, named by layer (`backend`, `frontend`, `mobile`, `infra`, ...), never by an app or package name (Testing, the area's rules, its user decisions). Module structure and API details go in the module's README or `<docs_dir>/modules/`.
 
 ## resolved/
 

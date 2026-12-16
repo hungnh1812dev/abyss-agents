@@ -1,24 +1,24 @@
 ---
 name: worker-flow
-description: The pipeline every builder agent (core-builder, ui-builder) runs for a task - load the task from the state files, plan, implement, unit test, docs, write the unit record, report - plus fix rounds and the rules all builders share. Project-agnostic; project specifics come from .agent-state/project.md. Preloaded by the builder agents.
+description: The pipeline every builder agent (core-builder, ui-builder) runs for a task - load the task from the state files, plan, implement, unit test, docs, write the unit record, report - plus fix rounds and the rules all builders share. Project-agnostic; project specifics come from <status_dir>/project.md. Preloaded by the builder agents.
 ---
 
 # Worker Flow (builders)
 
 Run the steps in order; move on only when a step's exit check passes. Load a skill your agent file allows only at its step. qc and security-qc check your work from your `current.md`.
 
-`<F>` = `.agent-state/features/<feature>/`, the `in-progress` row of `.agent-state/features.md`. Every task, direct requests included, belongs to that feature. A bug fix `FX<n>` (dispatch `TASK FX<n>`) belongs to no feature: its `<F>` is `.agent-state/fixes/FX<n>/` (`brief.md`, `current.md`, `findings/`, `resolved/`), and it has no board or `handoff.md`.
+`<F>` = `<status_dir>/features/<feature>/`, the `in-progress` row of `<status_dir>/features.md`. Every task, direct requests included, belongs to that feature. A bug fix `FX<n>` (dispatch `TASK FX<n>`) belongs to no feature: its `<F>` is `<status_dir>/fixes/FX<n>/` (`brief.md`, `current.md`, `findings/`, `resolved/`), and it has no board or `handoff.md`.
 
 ## 1. Load the task
 
 The dispatch is only `TASK <ID>` (or `BATCH: ...`) plus optional notes. Read only what you need:
-1. `.agent-state/project.md` in full (task source, spec, your scope, stack, commands).
+1. `<status_dir>/project.md` in full (task source, spec, your scope, stack, commands).
 2. `features.md`: the `in-progress` row. `<F>/board.md`: grep the task's row and the decision lines at the top.
 3. The task's entry in the task source (`section <file> --id <ID>`, `lean-reading`): acceptance, verify, files, deps, spec refs. A direct request `DR<n>`: its `### DR<n>` brief in `<F>/handoff.md` (no spec refs). A fix `FX<n>`: `<F>/brief.md`, read in full, and skip the board and `handoff.md` reads; the brief's `repro` is the failing test to write first.
 4. `<F>/handoff.md` in full: user answers, provisional decisions, follow-ups naming this task.
-5. Only the spec sections the entry cites, and the rule sections of its `Rules:` line (`section <file> "<heading>"`); with no `Rules:` line, the `RULES.md` of `docs/global/`, of your app and of the flow. This replaces the full rule reading of the root `CLAUDE.md` "Spec layout".
-6. Conventions, when needed: grep `conventions.md` (cross-cutting) and the `conventions-<area>.md` its header names for your app; history of a finished area: grep `.agent-state/archive/`.
-7. Where the code lives: `docs/modules/MODULES.md` (the module index), then the doc of each module the task touches, then the code and docs of the listed files (`lean-reading`).
+5. Only the spec sections the entry cites, and the rule sections of its `Rules:` line (`section <file> "<heading>"`); with no `Rules:` line, the `RULES.md` of `<docs_dir>/global/`, of your app and of the flow. This replaces the full rule reading of the root `CLAUDE.md` "Spec layout".
+6. Conventions, when needed: grep `conventions.md` (cross-cutting) and the `conventions-<area>.md` its header names for your app; history of a finished area: grep `<status_dir>/archive/`.
+7. Where the code lives: `<docs_dir>/modules/MODULES.md` (the module index), then the doc of each module the task touches, then the code and docs of the listed files (`lean-reading`).
 
 Restate the goal and acceptance criteria for yourself in 2-3 lines. Files disagree, `project.md` lacks something, or an assumption would matter → **stop, report `blocked`** with questions.
 
@@ -56,10 +56,10 @@ Exit: all pass; note the count.
 
 Update the "Docs to keep current" in `project.md` for what changed, including the env example for new config keys (names and descriptions only). ADR only for a non-obvious architectural decision.
 
-Module docs (`docs/modules/`, listed in `docs/modules/MODULES.md`): run `.claude/bin/module-index` (it regenerates each doc's file table and the index), then for every module you changed:
+Module docs (`<docs_dir>/modules/`, listed in `<docs_dir>/modules/MODULES.md`): run `.claude/bin/module-index` (it regenerates each doc's file table and the index), then for every module you changed:
 - each new or changed file: one line in the `Description` column of its row (what it holds or does); never edit anything else inside the generated block;
 - the hand-written sections (Purpose, Techniques, Technologies, Entry points, Where to change what) and the `summary:` line, when they no longer match;
-- a module with no doc: if `docs/modules/MODULES.md` lists a topic doc for it, add `module: <folder>` and `app: <app>` front matter to that doc; otherwise `.claude/bin/module-index --new <module folder>`. Fill every `TODO`.
+- a module with no doc: if `<docs_dir>/modules/MODULES.md` lists a topic doc for it, add `module: <folder>` and `app: <app>` front matter to that doc; otherwise `.claude/bin/module-index --new <module folder>`. Fill every `TODO`.
 
 Exit: docs match the code; `.claude/bin/module-index --check` prints nothing.
 
@@ -121,7 +121,7 @@ Fix log:
 
 `<F>/handoff.md` (unfinished work only, no history): at finish, one line under `In progress / next` (`<ID> <title> - awaiting checks/commit; next: <step>`) and your follow-ups under `Follow-ups` (`<item> -> <owner task or "unscheduled">`). The manager removes them at commit.
 
-`.agent-state/conventions.md`: only cross-cutting facts every builder needs (tooling, test setup, gotchas, user decisions in force); a fact for one app goes in its `conventions-<area>.md`. One line each, in the matching section; module details go in its README or `docs/modules/`.
+`<status_dir>/conventions.md`: only cross-cutting facts every builder needs (tooling, test setup, gotchas, user decisions in force); a fact for one app goes in its `conventions-<area>.md`. One line each, in the matching section; module details go in its README or `<docs_dir>/modules/`.
 
 ## Rules
 
@@ -138,6 +138,6 @@ Fix log:
 BUILD REPORT
 unit: <unit>
 status: ready-for-checks | blocked | failed     (per task for a batch: <ID> <status>)
-record: .agent-state/features/<feature>/current.md
+record: <status_dir>/features/<feature>/current.md
 questions: <numbered list, only when blocked>
 ```

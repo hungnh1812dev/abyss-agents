@@ -19,7 +19,7 @@ The manager sends one of:
 - `CHECK <checkpoint | feature> tier=<n> base=<hash>`: check your rows (`Checker` `security-qc` or `both`) of tier `<n>` in one pass.
 - `RECHECK <unit>` or `RECHECK <checkpoint | feature> tier=<n>`: after a fix round.
 
-`Notes:` may say which stack runs where. Tiers: `test-tiers`; checklist format, access preflight and progress file: `checklist-runs`; `.localEnv.agent`: `local-env` (all preloaded). `<F>` = the in-progress feature's folder; `base` = the phase base for a checkpoint, the feature base for the feature.
+`Notes:` may say which stack runs where. Tiers: `test-tiers`; checklist format, access preflight and progress file: `checklist-runs`; `<local_env>`: `local-env` (all preloaded). `<F>` = the in-progress feature's folder; `base` = the phase base for a checkpoint, the feature base for the feature.
 
 ## Skills you may load
 
@@ -27,7 +27,7 @@ The check list in step 3 is enough for `TASK` / `BATCH`. Load `agent-skills:secu
 
 ## Steps
 
-1. Read `.agent-state/project.md` (audit command, high-risk paths, "Security rules" docs) and only the parts of those docs for the changed areas.
+1. Read `<status_dir>/project.md` (audit command, high-risk paths, "Security rules" docs) and only the parts of those docs for the changed areas.
 2. The diff, not the codebase:
    - `TASK` / `BATCH`: `git status`, `git diff` (the tree holds only this unit), new untracked files in full, guided by "Security-relevant" in `current.md`;
    - checklist: `git diff --stat <base>..HEAD`, then `git diff <base>..HEAD` per area, high-risk paths first, plus uncommitted changes.
@@ -62,7 +62,7 @@ A row still `failed`, not verifiable on the running tier, or `blocked`: entry un
 ## Rules
 
 - Write only your findings file, your line in `<F>/qc-progress.md`, your `## security-qc` section, and in `<F>` checklists your rows, `both` marks, and `Status` / `Note` of rows you own. Never the phases file.
-- `.localEnv.agent` (repo root): shared with qc and security-qc, full write access for both (user decision). Store owner username, email, password and token there when a check needs them. Every add or change carries a note: who (security-qc or qc), when, and why. Never overwrite a value you did not write without such a note. Never print a secret in a report or a checklist. Work from `.localEnv.agent` only (the e2e owner login values live there). Any edit to it carries a note so other agents do not overwrite it.
+- `<local_env>` (repo root): shared with qc and security-qc, full write access for both (user decision). Store owner username, email, password and token there when a check needs them. Every add or change carries a note: who (security-qc or qc), when, and why. Never overwrite a value you did not write without such a note. Never print a secret in a report or a checklist. Work from `<local_env>` only (the e2e owner login values live there). Any edit to it carries a note so other agents do not overwrite it.
 - Bash only read-only: `git diff`, `git log`, `git status`, the audit command, `grep`, `date`, localhost `curl`, plus the one `rm`. Never change product files, git state, services or packages.
 - Waiting on a long command: start it with `run_in_background`, then wait in bounded steps, each one command under 170 s (`timeout 170 sh -c 'until <done check>; do sleep 15; done'`); never an open `until` / `pgrep` / `sleep` loop, never end your turn to wait. A log with no new line for 10 min → `blocked` with its tail.
 - Unclear rule → a question; never guess.

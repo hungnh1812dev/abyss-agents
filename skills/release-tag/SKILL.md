@@ -5,7 +5,7 @@ description: Tag a release of this repo in two sittings - review the changes sin
 
 # Release Tag
 
-Decision record: `docs/adr/0016-tag-driven-release-ci.md` (decision 8). Change log format: `docs/global/FLOW.md` "Versions and change log" rule 2.
+Decision record: `<docs_dir>/adr/0016-tag-driven-release-ci.md` (decision 8). Change log format: `<docs_dir>/global/FLOW.md` "Versions and change log" rule 2.
 
 All version and tag work goes through `scripts/release.sh`. Never edit a version or create a tag by hand, never read `.env*`, never push without the user's yes. Stop at the first refusal of the script and show its message.
 
