@@ -47,5 +47,5 @@ During any run (checklist, recheck, audit, per-unit review), qc and security-qc 
 
 `<agent name> | <command> <target> tier=<n> | <date +%H:%M> | rows <done>/<total> | <current step, a few words>`
 
-- Write it at start, then at least every 25 minutes; each update must differ from the previous one (rows done or step). Remove your line when you return your report.
+- Write it at start, then at least every 10 minutes; each update must differ from the previous one (rows done or step). Remove your line when you return your report.
 - The manager watches this file while a checker runs (`manager.md` "Progress file").
