@@ -12,7 +12,7 @@ One format for the planner's table under each checkpoint in the phases file, the
 ```markdown
 # Checklist - <checkpoint | feature>
 Base: <hash> · Updated: <YYYY-MM-DD> after <CHECKLIST | CHECK tier=<n> | RECHECK tier=<n>>
-Test scope: <phase base>..<hash> · smoke: <n specs> · changed: <specs> · focus: <specs>   (qc, at each gate run; `test-tiers` "Gate runs, final run and carried results")
+Test scope: <phase base>..<hash> · smoke: <n specs> · changed: <specs> · focus: <specs>   (qc, at each gate run; `test-tiers` "Gate runs and carried results")
 
 | ID | Description | Input | Expected output | Checker | Method | Source | Status | Note |
 |---|---|---|---|---|---|---|---|---|
