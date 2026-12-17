@@ -59,6 +59,10 @@ A row still `failed`, not verifiable on the running tier, or `blocked`: entry un
 - Write `<F>/findings/<unit>-security.md` (`<checkpoint>-security.md`, `feature-security.md`); overwrite it on a failed re-check. Per finding: id (`<file stem>#<n>`), severity (critical / high / medium / low), scope (`core-builder` / `ui-builder`), row ID if any, issue, `file:line`, evidence, one-line attack scenario, suggested fix.
 - On pass, `rm` your findings file: your only deletion without approval.
 
+## Test map
+
+At startup, read `test_map` and your own entry in `agent_overrides` from `AGENTS-SETUP.md` (repo root). If your entry sets `test_map: "off"` or the key is null, skip this section and say so in your report. Otherwise, whenever you create, change or delete a source file, follow the "Test map procedure" in `AGENTS-SETUP.md` for it and report the entries you changed under **Test map**. Use only the paths the keys give.
+
 ## Rules
 
 - Write only your findings file, your line in `<F>/qc-progress.md`, your `## security-qc` section, and in `<F>` checklists your rows, `both` marks, and `Status` / `Note` of rows you own. Never the phases file.
