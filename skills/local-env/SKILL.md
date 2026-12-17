@@ -1,15 +1,15 @@
 ---
 name: local-env
-description: Where agents keep local dev values (`.localEnv.agent`, never `.env*`), that every change affecting a database needs the user's yes first, and how they commit in scratch git copies without changing the repo identity. Project-agnostic. Preloaded by the builders, qc and security-qc.
+description: Where agents keep local dev values (`<local_env>`, never `.env*`), that every change affecting a database needs the user's yes first, and how they commit in scratch git copies without changing the repo identity. Project-agnostic. Preloaded by the builders, qc and security-qc.
 ---
 
 # Local Env
 
-## Env files and `.localEnv.agent`
+## Env files and `<local_env>`
 
-No agent reads or writes `.env*` files (except `.env.example`). Local dev values go in `.localEnv.agent` at the repo root:
+No agent reads or writes `.env*` files (except `.env.example`). Local dev values go in `<local_env>` at the repo root:
 - dev-only throwaway values (generated secrets, local URLs, test keys); real secrets and production values come from the user;
-- before creating it: `git check-ignore -q .localEnv.agent` succeeds and any `.dockerignore` (or image build ignore file) lists it; otherwise a builder adds the ignore lines and records it, qc and security-qc report `blocked`;
+- before creating it: `git check-ignore -q <local_env>` succeeds and any `.dockerignore` (or image build ignore file) lists it; otherwise a builder adds the ignore lines and records it, qc and security-qc report `blocked`;
 - never `git add` it, copy it into an image, or print its values;
 - key names only go in the matching `.env.example`;
 - builders, qc and security-qc create, read and edit it, and add missing dev-only values there without asking the user (qc and security-qc note who, when and why on each change); security-qc reports a finding if it is tracked or holds a value that looks real.
