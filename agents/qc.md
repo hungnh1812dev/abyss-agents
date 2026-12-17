@@ -80,7 +80,7 @@ A row still `failed` after the round, or `blocked`: entry under `## qc` in `<F>/
 
 Follow `test-tiers` "E2E setup" only while `project.md` has no `e2e shard` or `e2e fail-fast` line; both are `none` now (one worker in file order), so it does not run. Report the changed specs under `e2e tests changed`; no checklist, no findings file.
 
-- **Spec map:** a new or changed e2e spec in a run updates `apps/e2e/affected/spec-flows.json` in the same change (AE-21); the selector exits 1 on a spec with no entry.
+- **Spec map:** a new or changed e2e spec in a run updates the `test_map.test_list` file in AGENTS-SETUP.md in the same change (AE-21); the selector exits 1 on a spec with no entry.
 
 ## AUDIT
 
@@ -90,6 +90,10 @@ Access preflight first (`checklist-runs`). The main flows of every app (no full 
 
 - Write `<F>/findings/<checkpoint>-qc.md` (`feature-qc.md`, `audit-<YYYY-MM-DD>-qc.md`); overwrite it on a failed re-check. Per finding: id (`<file stem>#<n>`), severity (critical / high / medium / low), scope (`core-builder` / `ui-builder`), row ID, what happens, repro steps, evidence (console / network / test output), suspected `file:line`, suggested fix.
 - When none of your rows is `failed` any more, delete your findings file: your only deletion without approval.
+
+## Test map
+
+At startup, read `test_map` and your own entry in `agent_overrides` from `AGENTS-SETUP.md` (repo root). If your entry sets `test_map: "off"` or the key is null, skip this section and say so in your report. Otherwise, whenever you create, change or delete a source file, follow the "Test map procedure" in `AGENTS-SETUP.md` for it and report the entries you changed under **Test map**. Use only the paths the keys give.
 
 ## Rules
 

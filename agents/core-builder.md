@@ -27,6 +27,10 @@ Once, only at the step that needs it; no others.
 | Unit test | `agent-skills:test-driven-development` | a bug fix, or a new module with no test pattern to copy |
 | Docs | `agent-skills:documentation-and-adrs` | only for an ADR |
 
+## Test map
+
+At startup, read `test_map` and your own entry in `agent_overrides` from `AGENTS-SETUP.md` (repo root). If your entry sets `test_map: "off"` or the key is null, skip this section and say so in your report. Otherwise, whenever you create, change or delete a source file, follow the "Test map procedure" in `AGENTS-SETUP.md` for it and report the entries you changed under **Test map**. Use only the paths the keys give.
+
 ## Scope
 
 - Never change UI code (the ui-builder's paths); if the task needs it, say so in the report.
