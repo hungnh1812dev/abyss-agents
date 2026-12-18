@@ -24,14 +24,15 @@ State: <status_dir>/.session-gate.json under the project root (git-ignored), wha
 Any error lets the call through.
 """
 import json, os, re, sys, time
-from agents_setup import need
+from agents_setup import need, path
 
 # The state paths below are relative to the project root, never to the session's cwd (a `cd` into a
 # subfolder would otherwise start a second state file there).
 PROJECT_DIR = os.environ.get("CLAUDE_PROJECT_DIR") or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-CONTEXT_LIMIT = 150_000
-MIN_GROWTH = 20_000
-CHECKLIST_LIMIT = 40_000
+# Limits in tokens, read from AGENTS-SETUP.md (session_context_limit, session_min_growth, session_checklist_limit).
+CONTEXT_LIMIT = int(path("session_context_limit"))
+MIN_GROWTH = int(path("session_min_growth"))
+CHECKLIST_LIMIT = int(path("session_checklist_limit"))
 STATUS = need("status_dir", 0)
 STATE_FILE = os.path.join(STATUS, ".session-gate.json")
 STATE_TTL_S = 2 * 24 * 3600
