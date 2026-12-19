@@ -13,6 +13,10 @@ DEFAULTS = {
     "local_env": ".localEnv.agent",
     "code_graph": "graphify-out",
     "module_index": "docs/modules/MODULES.md",
+    # session-gate limits (tokens); read by .claude/bin/session-gate. Same values as the hook's old constants.
+    "session_context_limit": "150000",
+    "session_min_growth": "20000",
+    "session_checklist_limit": "40000",
 }
 ROOT = os.environ.get("CLAUDE_PROJECT_DIR") or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SETUP_FILE = os.path.join(ROOT, "AGENTS-SETUP.md")
