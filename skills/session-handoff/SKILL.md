@@ -18,9 +18,11 @@ Live files hold only what is still open. Code history is in git, module details 
     board.md  handoff.md  current.md  qc-issues-handoff.md  qc-progress.md
     checklists/<checkpoint>.md   findings/   resolved/
     CHECKLIST.md  SUMMARY.md     kept after close
-  fixes/FX<n>/                   an independent bug fix (route `fix`): brief.md  current.md  findings/  resolved/
-  archive/fixes.md               one line per closed fix: FX<n> <title> · <hash>
+  fixes/FX<n>/                   a reported bug (route `repro`): report.md  repro.md; its fix or hotfix (route `fix`): brief.md  current.md  findings/  resolved/
+  archive/fixes.md               one line per closed fix: FX<n> <title> · <hash>   (hotfix: · hotfix/<slug>)
 ```
+
+A hotfix's code lives in its worktree (`Worktree:` in its `brief.md`); its state folder stays here, in the main checkout, and is never copied into the worktree.
 
 Module docs (`<docs_dir>/modules/`) and the generated index `<docs_dir>/modules/MODULES.md` (when `module_index` is not null) are the long-term map of the code; builders keep them current in every task (`worker-flow`). Spec, task and phases files, design docs, ADRs and e2e tests live where `project.md` says; they are never in `<F>` and never deleted at close.
 
@@ -31,7 +33,7 @@ Module docs (`<docs_dir>/modules/`) and the generated index `<docs_dir>/modules/
 | `project.md` | manager, with the user | all, in full, at start | one line per item | never |
 | `features.md` | manager | all (the `in-progress` row); manager in full | one row per feature | never; closed rows stay `done` |
 | `conventions.md`, `conventions-<area>.md` | builders | grep the needed section | ~10 KB each | stale or module-only facts → archive |
-| `fixes/FX<n>/` | manager (`brief.md`), the fix's builder (`current.md`) | the fix's builder | one bug, tier 1 only | the folder, after the commit and the user's yes; the manager first appends a line to `archive/fixes.md` |
+| `fixes/FX<n>/` | manager (`report.md`; `brief.md`, with `Urgency:`, `Branch:`, and `Worktree:` for a hotfix), qc (`repro.md`), the fix's builder (`current.md`) | validator, the fix's builder, qc | one bug, tier 1 or a tier 2 repro | the folder, after the commit and the user's yes; the manager first appends a line to `archive/fixes.md` |
 | `board.md` | manager | builders (task row), manager | - | at close |
 | `handoff.md` | builders; manager adds user answers | builders, planner, in full | ~3 KB | a task's lines when it is committed; file at close |
 | `current.md` | the unit's builder (format in `worker-flow`) | checkers, manager | one unit | manager resets after the unit's last commit; at close |
@@ -102,7 +104,24 @@ Open risks: <project-wide, one line>
 - <new work left over from a closed feature, one line> -> <feature it belongs to, or unscheduled>
 ```
 
-`#` is the planner's root-to-leaf order. Status `todo` → `in-progress` → `done`; at most one `in-progress`.
+`#` is the planner's root-to-leaf order. Status `todo` → `in-progress` → `done` (or `dropped (<date>, user)`); at most one `in-progress`.
+
+## Task board (kanban)
+
+Each task (and direct request) moves through one row of `board.md`; that row is the status of record (a `Status:` line in a task entry is a note and never overrides it). The task source (`Tasks:` in `project.md`) holds the open entries, the finished-task file the closed ones.
+
+| Status | Set by, when | Next |
+|---|---|---|
+| `todo` | manager, from the plan or a direct request | `in-progress` |
+| `in-progress` | manager, just before the dispatch (loop step 4) | `done`, `blocked`, or stays while checks or the commit wait |
+| `blocked` | manager, when the builder reports `blocked` and a question goes to the user | `in-progress` once the answers are in `handoff.md` and sent |
+| `done` + hash | manager, after the commit gate (loop step 8) | - |
+| `dropped (<date>, user)` | manager, only on the user's word after `failed` | - |
+
+- `ready-for-checks` and `failed` are the builder's report and `current.md` status, never a board status; the row stays `in-progress` until the commit.
+- WIP limit: one unit `in-progress` at a time (one builder, one working tree); a batch is one unit. A hotfix is outside the board and the limit (`manager` "Bug fixes and hotfixes").
+- At `done` or `dropped`, the manager moves the task's entry from the task source to the finished-task file, text unchanged, plus `Result: <hash> · <date>` (or `Result: dropped · <date>`); create the file if missing. Nobody edits a finished entry.
+- A feature closes only with every row `done` or `dropped` (`break-check --close`).
 
 ## board.md
 

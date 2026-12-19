@@ -20,6 +20,8 @@ RECHECK, FIX, REPLAN, SPEC, ...); any other Agent or SendMessage call passes. Ru
   board says `Size: medium` or `Size: large`.
 - Break points: once a TASK or BATCH named in the board's `Breaks:` line ran, a TASK or BATCH of other
   tasks is denied (FIX and RECHECK of that unit still pass).
+- A bug fix or hotfix (`TASK FX<n>`) is on no board, so the two board rules above skip it; the size and
+  checklist rules still apply.
 State: <status_dir>/.session-gate.json under the project root (git-ignored), whatever the session's cwd.
 Any error lets the call through.
 """
@@ -41,6 +43,7 @@ BOARD_LINE = re.compile(r"^(Size|Breaks):[ \t]*(.*)$", re.M)
 TIERS = re.compile(r"\btier=(\S+)")
 TASK_ID = re.compile(r"\b[A-Z][A-Z0-9]*-\d+\b")
 BUILD_JOBS = ("TASK", "BATCH")
+FIX_ID = re.compile(r"FX\d+")
 JOBS = re.compile(r"^\s*(TASK|BATCH|REQUEST|CHECKLIST|CHECK|RECHECK|FIX|REPLAN|SPEC|PLAN|ADR-STATUS)\b:?\s*([^\s:]*)")
 CHECKERS = ("qc", "security-qc")
 CHECKLIST_JOBS = ("CHECKLIST", "CHECK")
@@ -171,7 +174,7 @@ def pre_tool_use(event, state):
         session["mode"] = target
     if job == "PLAN":
         session["planned"] = True
-    elif job in BUILD_JOBS:
+    elif job in BUILD_JOBS and not (job == "TASK" and FIX_ID.fullmatch(target)):
         size, breaks = board_plan()
         if session.get("planned") and size in ("medium", "large"):
             return deny(f"the plan of the in-progress feature is {size}; its build needs a fresh session")

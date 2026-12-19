@@ -9,12 +9,14 @@ Run the steps in order; move on only when a step's exit check passes. Load a ski
 
 `<F>` = `<status_dir>/features/<feature>/`, the `in-progress` row of `<status_dir>/features.md`. Every task, direct requests included, belongs to that feature. A bug fix `FX<n>` (dispatch `TASK FX<n>`) belongs to no feature: its `<F>` is `<status_dir>/fixes/FX<n>/` (`brief.md`, `current.md`, `findings/`, `resolved/`), and it has no board or `handoff.md`.
 
+A hotfix (`Notes: worktree <path>; state <path>`) works in two places: code, tests, format, `module-index` and `graphify update` run in the worktree (`cd <worktree>` in each command); every state file is read and written at the absolute `state` path, never at `<status_dir>/` inside the worktree (that copy is stale). Everything else is the same as a fix.
+
 ## 1. Load the task
 
 The dispatch is only `TASK <ID>` (or `BATCH: ...`) plus optional notes. Read only what you need:
 1. `<status_dir>/project.md` in full (task source, spec, your scope, stack, commands).
 2. `features.md`: the `in-progress` row. `<F>/board.md`: grep the task's row and the decision lines at the top.
-3. The task's entry in the task source (`section <file> --id <ID>`, `lean-reading`): acceptance, verify, files, deps, spec refs. A direct request `DR<n>`: its `### DR<n>` brief in `<F>/handoff.md` (no spec refs). A fix `FX<n>`: `<F>/brief.md`, read in full, and skip the board and `handoff.md` reads; the brief's `repro` is the failing test to write first.
+3. The task's entry in the task source (`section <file> --id <ID>`, `lean-reading`): acceptance, verify, files, deps, spec refs. A direct request `DR<n>`: its `### DR<n>` brief in `<F>/handoff.md` (no spec refs). A fix `FX<n>`: `<F>/brief.md`, read in full, and skip the board and `handoff.md` reads; the brief's `repro` is the failing test to write first. With a `<F>/repro.md` (qc reproduced it), read it too: write a unit or integration test that fails for the same cause when one can; else qc's `Test:` line is the regression test (run it only if the dev stack is up), and `Checks needed` is `qc-browser tier 2 (RECHECK FX<n>)` or `qc-cli tier 2 (RECHECK FX<n>)`.
 4. `<F>/handoff.md` in full: user answers, provisional decisions, follow-ups naming this task.
 5. Only the spec sections the entry cites, and the rule sections of its `Rules:` line (`section <file> "<heading>"`); with no `Rules:` line, the `RULES.md` of `<docs_dir>/global/`, of your app and of the flow. This replaces the full rule reading of the root `CLAUDE.md` "Spec layout".
 6. Conventions, when needed: grep `conventions.md` (cross-cutting) and the `conventions-<area>.md` its header names for your app; history of a finished area: grep `<status_dir>/archive/`.
