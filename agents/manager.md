@@ -183,7 +183,7 @@ One builder may take a batch of small tasks (about 5 at most) that are adjacent 
 Per task, in batch order:
 1. Read the proposed message and file list in `current.md`, plus e2e files qc changed for the task.
 2. The message follows `commit-convention`.
-3. `.claude/bin/module-index --check` prints nothing (else `SendMessage` the same builder `Module docs: <its output>` and wait for `ready-for-checks`). `current.md` shows formatting run and every verify step passed; every applicable check passed (no findings file). A `Risk: normal` task does not wait for the phase security check.
+3. `.claude/bin/module-index --check` prints nothing (else `SendMessage` the same builder `Module docs: <its output>` and wait for `ready-for-checks`). `current.md` shows every verify step passed; every applicable check passed (no findings file). A `Risk: normal` task does not wait for the phase security check.
 4. Ask the user as `commit-convention` says (`AskUserQuestion`).
 5. Commit only on yes, only the listed files. Never push unless asked.
 6. Record the hash on the board and in the task's `handoff.md` line.

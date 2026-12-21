@@ -9,7 +9,7 @@ Run the steps in order; move on only when a step's exit check passes. Load a ski
 
 `<F>` = `<status_dir>/features/<feature>/`, the `in-progress` row of `<status_dir>/features.md`. Every task, direct requests included, belongs to that feature. A bug fix `FX<n>` (dispatch `TASK FX<n>`) belongs to no feature: its `<F>` is `<status_dir>/fixes/FX<n>/` (`brief.md`, `current.md`, `findings/`, `resolved/`), and it has no board or `handoff.md`.
 
-A hotfix (`Notes: worktree <path>; state <path>`) works in two places: code, tests, format, `module-index` and `graphify update` run in the worktree (`cd <worktree>` in each command); every state file is read and written at the absolute `state` path, never at `<status_dir>/` inside the worktree (that copy is stale). Everything else is the same as a fix.
+A hotfix (`Notes: worktree <path>; state <path>`) works in two places: code, tests, `module-index` and `graphify update` run in the worktree (`cd <worktree>` in each command); every state file is read and written at the absolute `state` path, never at `<status_dir>/` inside the worktree (that copy is stale). Everything else is the same as a fix.
 
 ## 1. Load the task
 
@@ -69,13 +69,12 @@ Exit: docs match the code; `.claude/bin/module-index --check` prints nothing.
 
 1. Code changed: when `code_graph` is not null and its folder exists, run its update command (`graphify update .` for graphify) so the checkers' graph is current; then `.claude/bin/module-index` and `.claude/bin/module-index --check` (skip both when `module_index` is null).
 2. Re-read your diff against §4: no duplicated responsibility, no "what" comments a better name would replace, no scattered edits in unrelated modules, no split finer than §4.4. Fix what you find.
-3. Format the changed files (`code-standards`); re-run the tests if formatting changed anything.
-4. Write the proposed commit message (`commit-convention`).
-5. Complete your section in `current.md`. Checkers test and review only what you list plus the diff, so be precise in "Behaviour to verify" and "Security-relevant". Set by rule:
+3. Write the proposed commit message (`commit-convention`).
+4. Complete your section in `current.md`. Checkers test and review only what you list plus the diff, so be precise in "Behaviour to verify" and "Security-relevant". Set by rule:
    - `Checks needed`: `qc-browser (<flows>)` when a user sees the change in a page; `qc-cli (<e2e/API tests>)` for behaviour with no UI (endpoint, data, CLI); `none (<reason>)` only for docs, comments, or tooling with no runtime effect. Add the lowest allowed tier (`test-tiers`) and why, e.g. `qc-browser tier 3 (cookie flags changed)`.
    - `Risk: high (<why>)` for a high-risk path in `project.md`, `Security gate: yes`, or adding or changing auth, sessions, tokens, crypto, permissions, raw SQL from input, file upload, or payments. Otherwise `Risk: normal`.
-6. Update `handoff.md` and `conventions.md` (below).
-7. Return the report.
+5. Update `handoff.md` and `conventions.md` (below).
+6. Return the report.
 
 ## Batches
 
@@ -113,7 +112,7 @@ Behaviour to verify:
 Security-relevant: <new endpoints, auth/permission paths, input handling, new deps, or none>
 Checks needed: qc-browser tier <1-3> (<flows>) | qc-cli tier <1-3> (<tests>) | none (reason)
 Risk: high (<why>) | normal
-Verification: format <pass|n/a> · build/type-check <pass|fail> · unit tests <pass (n)|fail> · docs <paths|n/a> · module docs <pass|n/a>
+Verification: build/type-check <pass|fail> · unit tests <pass (n)|fail> · docs <paths|n/a> · module docs <pass|n/a>
 Proposed commit: |
   <message per commit-convention>
 Deletions needing approval: <list or none>
