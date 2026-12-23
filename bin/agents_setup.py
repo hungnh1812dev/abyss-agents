@@ -17,6 +17,7 @@ DEFAULTS = {
     "session_context_limit": "150000",
     "session_min_growth": "20000",
     "session_checklist_limit": "40000",
+    "session_break": "on",
 }
 ROOT = os.environ.get("CLAUDE_PROJECT_DIR") or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SETUP_FILE = os.path.join(ROOT, "AGENTS-SETUP.md")
@@ -50,6 +51,11 @@ def path(key):
     if key not in DEFAULTS:
         raise KeyError(f"unknown setup key '{key}'")
     return _VALUES[key] if key in _VALUES else DEFAULTS[key]
+
+
+def is_on(key):
+    """False for null, off, false or no; an on/off key may be quoted or not."""
+    return (path(key) or "off").lower() not in ("off", "false", "no")
 
 
 def need(key, code=1):

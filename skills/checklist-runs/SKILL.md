@@ -19,11 +19,11 @@ Test scope: <phase base>..<hash> · smoke: <n specs> · changed: <specs> · focu
 | CLG-1 | Init container uses DB keys only | LG-db-1 | `<config command from project.md> api-init` lists only `NODE_ENV`, `DB_*` | qc | T3 cli | planner | pass | - |
 ```
 
-- `Checker`: `qc`, `security-qc`, or `both` only when the row needs both. `Method`: `T<1-3> <cli | browser | static>`, the lowest tier that can show the row. `Source`: `planner`, `qc` or `security-qc`. `Status`: `todo`, `pass`, `failed`, `blocked`. `Note`: one short line (evidence, finding id, or the missing value).
-- **Phase checkpoint:** its own rows plus the rows of the phase's older checkpoints in an old plan (as `T1`, reset to `todo`); always `Phase gate e2e set green on the full stack` (`T3 cli`, qc; `Input` holds `Focus specs: <list>`) and the phase diff review (security-qc). **Feature:** the phase checklists merged (repeats removed); passed rows stay `pass` and are never reset; plus `Full e2e suite green on the full stack (final run)` (`T3 cli`, qc), the cross-phase rows and the feature diff review at tier 1 or 2 (another tier 3 one is `n/a`: `test-tiers` "Carried results"); with one phase, a copy of its phase checklist plus the final-run row.
+- `Checker`: `qc`, `security-qc`, or `both` only when the row needs both. `Method`: `T<1-3> <cli | browser | static>`, the lowest tier that can show the row. `Source`: `planner`, `qc` or `security-qc`. `Status`: `todo`, `pass`, `failed`, `blocked`, or `n/a` with a `Note` (`test-tiers` "Settings" and "Carried results"). `Note`: one short line (evidence, finding id, or the missing value).
+- **Phase checkpoint:** its own rows plus the rows of the phase's older checkpoints in an old plan (as `T1`, reset to `todo`); always `Phase gate e2e set green on the full stack` (`T3 cli`, qc; `Input` holds `Focus specs: <list>`) and the phase diff review (security-qc). **Feature:** the phase checklists merged (repeats removed); passed rows stay `pass` and are never reset; plus `Full e2e suite green on the full stack (final run)` (`T3 cli`, qc), the cross-phase rows and the feature diff review, at the tiers in `test_tiers.feature` (one for another tier is `n/a`: `test-tiers` "Carried results"); with one phase, a copy of its phase checklist plus the final-run row.
 - Order: planner writes → qc copies, merges, adds its rows → security-qc adds its rows → tier runs.
 - Each checker writes `Status` and `Note` of its own rows only (both parts of a `both` row; it passes only when both do). No row is ever deleted; one that no longer applies keeps a `Note` saying why and still needs `pass`.
-- Done = every row `pass`.
+- Done = every row `pass`, or `n/a` with a `Note`.
 
 ## Access preflight
 

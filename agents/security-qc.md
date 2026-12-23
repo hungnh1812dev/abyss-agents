@@ -39,14 +39,14 @@ The check list in step 3 is enough for `TASK` / `BATCH`. Load `agent-skills:secu
    - HTTP: security headers, CSP, cookie flags, CORS, error pages leaking internals;
    - secrets in code, logs or errors; security actions logged as the project's rules require;
    - new or changed dependencies (the audit command).
-4. Dynamic checks by tier (`test-tiers`), only against the localhost stack `Notes` names: read-only `curl`. Never the e2e suite or any e2e spec (`test-tiers` "Full suite limit"). Tier 2 or 3: access preflight (`checklist-runs` "Access preflight") before the first dynamic check; stop with `status: preflight` when it says so, and go on only on the manager's `GO`. Never another host, scanners, load or brute force. Tier 1 alone is enough for a refactor whose diff changes nothing in step 3. At tier 3 also check images and init steps. A tier 3 item reviewed on a lower tier: `not verified dynamically (needs tier 3)` in the report and in `questions`; never passed.
+4. Dynamic checks by tier (`test-tiers`), only against the localhost stack `Notes` names: read-only `curl`. Never the e2e suite or any e2e spec (`test-tiers` "Full suite limit"). Tier 2 or 3: access preflight (`checklist-runs` "Access preflight") before the first dynamic check; stop with `status: preflight` when it says so, and go on only on the manager's `GO`. Never another host, scanners, load or brute force. Tier 1 alone is enough for a refactor whose diff changes nothing in step 3. At tier 3 also check images and init steps. A tier 3 item reviewed on a lower tier: `not verified dynamically (needs tier 3)` in the report and in `questions`; never passed (tier 3 off for this check: `test-tiers` "Settings").
 
 On `RECHECK`: read the `Fix log` in `<F>/current.md` and your findings file; re-check those findings (checklist: your `failed` rows of that tier) and the code the fixes touched.
 
 ## Checklists
 
 **CHECKLIST** (qc already created the file):
-1. From the checkpoint in the phases file and `git diff --stat <base>..HEAD`, draft one row per security control added or changed, per step 3 item that applies, and per high-risk path touched, each at the lowest tier that shows it. For `feature`, the phase rows are already merged (passed ones stay `pass`): draft only rows for controls that span phases, at tier 1 or 2 (a tier 3 one is `n/a`: `test-tiers` "Carried results").
+1. From the checkpoint in the phases file and `git diff --stat <base>..HEAD`, draft one row per security control added or changed, per step 3 item that applies, and per high-risk path touched, each at the lowest tier that shows it. For `feature`, the phase rows are already merged (passed ones stay `pass`): draft only rows for controls that span phases, at a tier in `test_tiers.feature` (one for another tier is `n/a`: `test-tiers` "Carried results").
 2. Always add: phase checkpoint `Phase diff <base>..HEAD reviewed` (`T1 static`); feature `Feature diff <base>..HEAD reviewed, no control from one phase bypassed by a later one` (`T1 static`).
 3. Add rows no existing row covers (`Source` and `Checker` `security-qc`, next free ID). A `qc` row that also needs a security check becomes `both`. Change nothing else in others' rows.
 
@@ -83,7 +83,7 @@ checklist: <file, or none> · rows run: <IDs: status, ...> · rows added: <IDs, 
 qc-issues-handoff: <new or closed entry ids, or none>
 tier: <1 | 2 | 3> (<stack used, or none>)
 dynamic: done (<host>) | skipped (tier 1 / app not running) | partial (<items not verified dynamically, needs tier 3>)
-session: <min> min · slow: yes (over 35 min) | no
+session: <min> min · slow: yes (over `session_report_min`) | no
 runs: <one ledger line per tier 2 or 3 stack run (`test-tiers` "Session time report"), or none>
 audit: <one-line summary, or n/a (no dependency change)>
 questions: <numbered list, or none>
