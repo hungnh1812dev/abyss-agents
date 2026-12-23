@@ -1,16 +1,15 @@
 ---
 name: code-standards
-description: Project code rules - run Prettier after every finished feature and before any commit, no hardcoded values, never guess (ask instead), and the design principles (isolated modules, names over comments, extensible with minimal impact, few cohesive files per module), and library usage with no type or lint escape hatches. Use whenever planning, writing or changing code in this project.
+description: Project code rules - formatting is done by the pre-commit hook (husky), not by agents, no hardcoded values, never guess (ask instead), and the design principles (isolated modules, names over comments, extensible with minimal impact, few cohesive files per module), and library usage with no type or lint escape hatches. Use whenever planning, writing or changing code in this project.
 ---
 
 # Code Standards
 
-## 1. Format before every commit
+## 1. Format on commit only
 
-1. JavaScript projects: use the project's `format` / `prettier` script, with the package manager of the lockfile (`pnpm-lock.yaml` → pnpm, `yarn.lock` → yarn, `bun.lockb` → bun, `package-lock.json` → npm).
-2. No script: the formatter `project.md` names (JavaScript: `<pm> exec prettier --write <changed files>`).
+1. Do not run the formatter yourself. The project's pre-commit hook (husky → `format:staged`) formats the staged files once, at commit.
+2. Lint and type-check still run as your own verify steps, if the project has them.
 3. No formatter in the project: **ask** (`blocked`) before adding it or a config.
-4. Then lint and type-check, if the project has them.
 
 ## 2. No hardcoding
 

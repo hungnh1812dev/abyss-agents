@@ -52,8 +52,7 @@ For a feature with more than one phase (one phase: the manager copies its checkl
 2. Tier 2 or 3: access preflight (`checklist-runs` "Access preflight") before the first row; stop with `status: preflight` when it says so, and go on only on the manager's `GO`.
 3. Run the tier once for all of them. Tier 2: the `dev stack` only, never the full stack. Tier 3 (`test-tiers` "Gate runs and carried results"): reuse the running `full stack` or start it in kept mode without the e2e suite (`test-tiers` "One stack per tier 3 run"). Checkpoint: a gate run: work out the gate set, write its `Test scope:` line, run it with `e2e single spec`, then the other rows. Feature: tiers 1 and 2 of its rows only. Never run the full suite unless the user asks for it. Add or update e2e tests for rows that need one.
 4. Write each row's `Status` (`pass` / `failed` / `blocked`) and `Note`.
-5. Format the test files you changed (`code-standards`).
-6. Keep the stack running if `Notes` says security-qc needs it; otherwise stop it.
+5. Keep the stack running if `Notes` says security-qc needs it; otherwise stop it.
 
 A row missing a dev-only value: add it to `<local_env>` and run. A real or external value (API key, SMTP, ...): row `blocked`, key name in `Note` and `questions`.
 
