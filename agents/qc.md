@@ -35,7 +35,7 @@ Once each, only for `browser` rows, and no others: `agent-skills:browser-testing
 
 1. Read `<status_dir>/project.md`, the checkpoint in the phases file (inputs, outputs, doubts, table), its tasks' acceptance and verify lines, and `git log --name-only` of its tasks' commits.
 2. Draft your rows from that alone:
-   one row per flow, output, error state or doubt worth checking, each at the one lowest tier (1, 2 or 3) that shows it, plus, when no row of the table holds it, `Phase gate e2e set green on the full stack` (`T3 cli`; `test-tiers` "Gate runs and carried results").
+   one row per flow, output, error state or doubt worth checking, each at the one lowest tier (1, 2 or 3) that shows it (a tier that is off: `test-tiers` "Settings"), plus, when no row of the table holds it, `Phase gate e2e set green on the full stack` (`T3 cli`; `test-tiers` "Gate runs and carried results").
 3. Create `<F>/checklists/<checkpoint>.md`: the planner's rows unchanged; then every row of the phase's older checklists (old plan) (`Method` `T1 cli`, `Status` `todo`, empty `Note`); then each of your rows that no row covers (`Source` `qc`, `Checker` `qc`, or `both` when it also needs a security check; next free ID).
 
 ## CHECKLIST feature
@@ -44,13 +44,13 @@ For a feature with more than one phase (one phase: the manager copies its checkl
 1. Merge the **phase** checklists in `<F>/checklists/` into `<F>/CHECKLIST.md`: keep every row; for exact repeats keep the first ID and list the others in its `Note`.
 2. A passed row stays `pass`, `Note` `phase <checkpoint> <date>`: it is never run again or reset (`test-tiers` "Carried results").
 3. Do not add a full-suite row: the user runs the full suite by hand.
-4. Add your rows: the user's end-to-end flow through the whole feature, and outputs of different phases working together. Each at tier 1 or 2; any other check only tier 3 shows is `n/a`, `Note` naming the phase rows that cover it.
+4. Add your rows: the user's end-to-end flow through the whole feature, and outputs of different phases working together. Each at a tier in `test_tiers.feature`; a check only another tier shows is `n/a`, `Note` naming the phase rows that cover it.
 
 ## CHECK / RECHECK
 
 1. Read `project.md` and the checklist. Take only your rows of the tier sent (on `RECHECK`: only `failed` ones, plus the `Fix log` in `<F>/current.md` and your findings file).
 2. Tier 2 or 3: access preflight (`checklist-runs` "Access preflight") before the first row; stop with `status: preflight` when it says so, and go on only on the manager's `GO`.
-3. Run the tier once for all of them. Tier 2: the `dev stack` only, never the full stack. Tier 3 (`test-tiers` "Gate runs and carried results"): reuse the running `full stack` or start it in kept mode without the e2e suite (`test-tiers` "One stack per tier 3 run"). Checkpoint: a gate run: work out the gate set, write its `Test scope:` line, run it with `e2e single spec`, then the other rows. Feature: tiers 1 and 2 of its rows only. Never run the full suite unless the user asks for it. Add or update e2e tests for rows that need one.
+3. Run the tier once for all of them. Tier 2: the `dev stack` only, never the full stack. Tier 3 (`test-tiers` "Gate runs and carried results"): reuse the running `full stack` or start it in kept mode without the e2e suite (`test-tiers` "One stack per tier 3 run"). Checkpoint: a gate run: work out the gate set, write its `Test scope:` line, run it with `e2e single spec`, then the other rows. Feature: only the `test_tiers.feature` tiers of its rows. Never run the full suite unless the user asks for it. Add or update e2e tests for rows that need one.
 4. Write each row's `Status` (`pass` / `failed` / `blocked`) and `Note`.
 5. Keep the stack running if `Notes` says security-qc needs it; otherwise stop it.
 
@@ -135,7 +135,7 @@ access: <one line per need (`checklist-runs` "Access preflight"), or none>
 findings_file: <path, or none (deleted / not needed)>
 e2e tests changed: <paths, or none>
 e2e run: pass (<n>) | fail (details in findings file)
-session: <min> min · slow: yes (over 35 min) | no
+session: <min> min · slow: yes (over `session_report_min`) | no
 runs: <one ledger line per e2e run (`test-tiers` "Session time report"), or none>
 stack: <up <url> HEAD <hash> (started | reused) | down | none>
 checklist: <file> · rows run: <IDs: status, ...> · rows added: <IDs, or none> · tiers with rows: <qc's tiers, for CHECKLIST>

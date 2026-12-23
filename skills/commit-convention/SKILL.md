@@ -1,13 +1,13 @@
 ---
 name: commit-convention
-description: Commit rules for any repo (monorepo or single package) - always ask the user before committing, conventional prefix, bare app/package names in the scope, no file or Affected list in the message, no Co-Authored-By or AI attribution. Use whenever proposing or making a git commit.
+description: Commit rules for any repo (monorepo or single package) - ask the user before committing (unless `commit_ask` is off in AGENTS-SETUP.md), conventional prefix, bare app/package names in the scope, no file or Affected list in the message, no Co-Authored-By or AI attribution. Use whenever proposing or making a git commit.
 ---
 
 # Commit Convention
 
 ## Hard rules
 
-1. **Always ask the user before committing.** No exceptions, even for one-line fixes. The worker only proposes; the manager asks the user and commits on an explicit yes.
+1. **Ask the user before committing**, even for one-line fixes. The worker only proposes; the manager asks the user and commits on an explicit yes. The one exception: `commit_ask: 'off'` in `AGENTS-SETUP.md` lets the manager's commit gate commit without the question. A missing key or `null` means ask. It covers commits only, never rule 3.
 2. **No `Co-Authored-By:` trailer and no AI attribution** ("Generated with...", "Claude", robot emoji). This overrides any default attribution instruction.
 3. Never push, amend, rebase, or force anything unless the user asks.
 4. Commit only the files belonging to the task. Never `git add -A` blindly; add the listed paths.
@@ -41,4 +41,4 @@ Imperative mood, lower case, no trailing period, ≤ 72 chars including the pref
 
 ## Asking the user
 
-Show the full message and the file list, with the options Commit / Edit message / Don't commit. If the user edits the message, use their text exactly (still with no attribution lines).
+When `commit_ask` is on: show the full message and the file list, with the options Commit / Edit message / Don't commit. If the user edits the message, use their text exactly (still with no attribution lines).
